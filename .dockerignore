@@ -1,0 +1,13 @@
+.git
+.gitignore
+.dockerignore
+README.md
+docker/Dockerfile
+docker/docker-compose.yml
+*.md
+.DS_Store
+**/.ipynb_checkpoints
+**/__pycache__
+**/_to_delete
+_ARCHIVE_pre-cleanup_2026-08-01
+Instructor Solutions

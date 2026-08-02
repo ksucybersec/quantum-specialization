@@ -1,0 +1,13 @@
+.DS_Store
+**/.ipynb_checkpoints/
+**/__pycache__/
+
+# Internal QA / cleanup artifacts, not for students or GitHub
+**/_to_delete/
+_ARCHIVE_pre-cleanup_2026-08-01/
+
+# Maintainer-only, never push to GitHub
+MAINTAINER.md
+
+# Instructor-only: solutions, provided upon request, never pushed to GitHub
+Instructor Solutions/

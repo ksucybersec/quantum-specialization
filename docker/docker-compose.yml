@@ -1,0 +1,21 @@
+services:
+  quantum-specialization:
+    build:
+      # This compose file lives in docker/, but the image needs the whole
+      # repo (Unit 0X folders + index.ipynb) as build context, so we point
+      # one level up and tell it where the Dockerfile actually is.
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: quantum-specialization:latest
+    container_name: quantum-specialization
+    ports:
+      - "8888:8888"
+    # NOTE: we deliberately do NOT mount a named volume over the course folder
+    # itself (/home/jovyan/work/Quantum-Specialization): doing so would
+    # shadow the baked-in course content with an empty volume on first run.
+    # Your edits inside the course folder (quiz answers, notes, etc.) persist
+    # in the container's own writable layer across `docker compose stop` /
+    # `start` and `restart`. They are only lost if the container is removed
+    # (`docker compose down` without `-v` is fine; avoid `docker compose rm`
+    # or `down -v`, or the `--rm` flag on `docker run`).
+    restart: unless-stopped
