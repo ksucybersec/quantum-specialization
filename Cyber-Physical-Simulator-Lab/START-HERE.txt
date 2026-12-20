@@ -1,0 +1,51 @@
+CYBER-PHYSICAL SIMULATOR LAB, version 2.2.2-student
+A five-lab course on microgrid cybersecurity, plus a Capstone, in a desktop
+window on your own computer. Nothing is sent anywhere; records stay here.
+
+WHAT YOU NEED
+- A Mac or a Windows 10/11 computer (64-bit), about 3 GB of free disk space
+- Docker Desktop (free, docker.com), installed
+- Python 3, from python.org (3.12 recommended). On Windows, tick
+  "Add python.exe to PATH" when installing.
+- Internet once, at the first start (it installs the window's Qt library)
+Tested on Apple Silicon Macs. Intel Macs, Windows 10/11 and Linux are
+expected to work but have not been tested yet.
+
+RUN IT ON A MAC
+1. Unzip the download and keep the folder together. Open Docker Desktop and
+   wait until it says it is running.
+2. Open the folder "launchers", then "mac". Double-click "Lab 1 - Energy".
+   Every lab has its own item there, and the Capstone has "Capstone". You can
+   also run "run_capstone.sh" (or "run_lab1.sh" and so on) in Terminal.
+3. If macOS says it cannot verify the developer: right-click the item, choose
+   Open, then choose Open again (once per launcher). The first start imports
+   the lab engine into Docker, about a minute; later starts take seconds.
+
+RUN IT ON WINDOWS
+1. Unzip the download and keep the folder together. Open Docker Desktop and
+   wait until it says it is running.
+2. Double-click "run_lab.bat" (Lab 1). The other labs have "run_lab2.bat" to
+   "run_lab5.bat", and the Capstone has "run_capstone.bat". For a Desktop
+   shortcut per lab and one for the Capstone, run "Create Lab Shortcuts.bat"
+   in launchers\windows once.
+3. If Windows shows "Windows protected your PC": click "More info", then
+   "Run anyway". The first start imports the lab engine (about a minute).
+4. If Smart App Control or SmartScreen blocks a launcher: close the folder,
+   right-click the downloaded zip file, choose Properties, tick "Unblock"
+   at the bottom, click OK, then extract the zip again. Or simply use the
+   ".bat" files (run_lab.bat, run_capstone.bat), which this does not affect.
+
+THE ORDER OF THE LABS
+Lab 1 Energy, Lab 2 Communications, Lab 3 Quantum Keys, Lab 4 Attack and
+Defense, Lab 5 Energy and Cyber, then the Capstone. Each lab opens when you
+finish the one before (Lab 5 is optional for the Capstone).
+
+MANUALS
+The folder "docs" holds Lab-1-Manual.pdf to Lab-5-Manual.pdf (theory, guided
+experiments, questions). The Capstone has no separate manual; the window
+gives its instructions.
+
+GETTING HELP
+See docs/02-installation.md (troubleshooting) or ask your instructor.
+
+Copyright (c) 2026 the QuAM authors. Licensed under CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/ . Third-party components keep their own licences (see THIRD-PARTY-NOTICES.txt).

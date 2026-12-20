@@ -1,0 +1,72 @@
+{
+ "pdf": "lab3.pdf",
+ "sha256": "83dee462162c6c5d590d07c8cffc1daca91dcd71fce333ec7247e66f6c0a6faf",
+ "pages": 16,
+ "width_px": 1600,
+ "slides": [
+  {
+   "page": 1,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                BACKGROUND LECTURE\n\n\n\n\n01 QKD establishes key material\n1.   Alice and Bob exchange quantum signals and discuss selected information on an\n     authenticated classical channel.\n2.   They use measurement statistics to assess how much secret key could remain under the\n     protocol’s assumptions.\n3.   QKD does not by itself encrypt a control message, authorize an action or replace endpoint\n     security.\n\n\n\n\nQuestion: what must be trusted before a QKD exchange is useful?\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                 1 / 16"
+  },
+  {
+   "page": 2,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                                                   FOUNDATION\n\n\n\n\n02 A basis defines a measurement\n  Alice prepares Z-basis bit 0                                                  Ideal Bob outcome\n\n  Bob measures in Z                                                             Bit 0: probability 1\n\n  Bob measures in X                                                             Bit 0 or 1: probability 1/2 each\n\n  Public basis comparison                                                       Keep Z/Z; discard Z/X in BB84\n\nThe simulator represents states as complex two-component vectors and samples measurements using the\nBorn rule.\n\n\n\nMeasurement changes what can be known about the original state.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                                            2 / 16"
+  },
+  {
+   "page": 3,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                      EXPERIMENT 3.3\n\n\n\n\n03 BB84, step by step\n1.   Alice randomly selects a bit and basis. Bob independently selects a basis and measures any\n     detected signal.\n2.   They publicly compare bases and keep compatible positions. They disclose a random subset\n     to estimate errors.\n3.   A complete protocol then reconciles errors and applies privacy amplification, after\n     accounting for information leaked during public discussion.\n\n\n\n\nPublicly comparing bases is different from publicly revealing every retained bit.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                   3 / 16"
+  },
+  {
+   "page": 4,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                                                  EXPERIMENT 3.3\n\n\n\n\n04 The key funnel has several losses\n  Stage                                                                         Meaning\n\n  Detected                                                                      Signals that survive loss\n\n  Sifted                                                                        Compatible retained positions\n\n  Sample / raw                                                                  Disclosed test / remaining bits\n\n  Secret estimate                                                               Length that might be distilled\n\nThe lab reports a finite-key secret-length estimate. It does not execute reconciliation or privacy\namplification; displayed raw keys can disagree.\n\nEstimated secret bits are not an already distilled, usable secret key.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                                               4 / 16"
+  },
+  {
+   "page": 5,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                   EXPERIMENTS 3.3 / 3.4\n\n\n\n\n05 Loss and errors are different\n1.   Channel loss removes detections. It reduces the number of available observations and may\n     worsen finite-size uncertainty.\n2.   QBER is the fraction of mismatched bits in the disclosed comparison sample.\n3.   Detector noise and interception can both produce errors. High QBER alone does not identify\n     which mechanism caused them.\n\n\n\n\nReport detections, sample size and QBER together.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                      5 / 16"
+  },
+  {
+   "page": 6,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                     WORKED EXAMPLE\n\n\n\n\n06 Worked example: expected BB84 counts\n1.   Illustrative expectation: send 10,000 signals with 20% loss, leaving about 8,000 detections.\n2.   Random matching bases retain about half: 4,000 sifted bits. Disclosing 20% uses about 800\n     and leaves about 3,200 raw bits.\n3.   These counts are expectations, not exact run outputs. Secret length will be lower after\n     uncertainty and information-leakage costs.\n\n\n\n\nDo not label the 3,200 retained raw bits “secret key.”\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                  6 / 16"
+  },
+  {
+   "page": 7,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                    FINITE-KEY EFFECT\n\n\n\n\n07 Zero sampled errors is not certainty\n1.   A finite sample can miss errors that exist in the remaining data. An upper error bound\n     accounts for that uncertainty.\n2.   A smaller sample gives weaker evidence. The estimator may return zero secret length even\n     when the sample contains no mismatches.\n3.   Increasing the sample share strengthens estimation but consumes more sifted bits. This is a\n     tradeoff, not a free improvement.\n\n\n\n\n3.3: compare observed QBER with the bound used by the estimator.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                    7 / 16"
+  },
+  {
+   "page": 8,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                         EXPERIMENTS 3.1 / 3.2\n\n\n\n\n08 Key rate depends on the denominator\n1.   Bits per sent signal, bits per detected signal and bits per sifted bit are different rates.\n2.   Experiment 3.1 plots modeled secret key per sifted bit against QBER. It is an asymptotic\n     analytic curve, not a finite pulse run.\n3.   A hardware throughput comparison would also need pulse rate, detection efficiency,\n     channel loss, sampling and processing costs.\n\n\n\n\n3.1 / 3.2: read the denominator before ranking protocols.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                            8 / 16"
+  },
+  {
+   "page": 9,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                        EXPERIMENT 3.1\n\n\n\n\n09 Why a curve and cited threshold can differ\n1.   The BB84 teaching rate includes error-correction inefficiency f = 1.16. Its modeled rate\n     reaches zero near 9.8% QBER.\n2.   The familiar approximately 11% value assumes an idealized asymptotic BB84 setting with\n     ideal reconciliation.\n3.   A literature threshold, a model’s zero-rate point and a finite-run abort decision are separate\n     quantities.\n\n\n\n\nAsk which assumptions produced each number.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                     9 / 16"
+  },
+  {
+   "page": 10,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                      EXPERIMENT 3.2\n\n\n\n\n10 Six protocols, different evidence\n1.   BB84: two bases. Six-state: three bases. B92: two non-orthogonal states. SARG04: different\n     announcement and sifting rules.\n2.   E91: entangled-pair measurements and a Bell test. COW: arrival-time data and a\n     coherence-monitoring line.\n3.   The same QBER value does not capture every protocol’s security evidence. Some analytic\n     rates in the comparison table are teaching proxies.\n\n\n\n\n3.2: compare assumptions as well as the displayed rate.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                  10 / 16"
+  },
+  {
+   "page": 11,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                   MODEL ASSUMPTIONS\n\n\n\n\n11 Sifting assumptions can change across views\n1.   Ideal BB84 keeps about 1/2 of detected signals; six-state keeps about 1/3 in this simulator.\n2.   The pulse E91 model uses the original three-angle scheme: 2/9 of angle pairs give key. The\n     research comparison table lists a simplified 1/2 yield.\n3.   The pulse COW model routes 90% to data and uses 10% decoys: 0.9 × 0.9 = 0.81, unlike the\n     table’s 0.5.\n\n\n\n\nDifferent assumptions explain different yields; disclose them beside the table.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                  11 / 16"
+  },
+  {
+   "page": 12,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                       EXPERIMENT 3.4\n\n\n\n\n12 Intercept-resend creates BB84 errors\n1.   Eve chooses a random basis, measures and resends a state. She chooses the wrong basis\n     about half the time.\n2.   Among retained BB84 positions, a wrong-basis interception then gives Bob an incorrect bit\n     about half the time.\n3.   For full interception in the ideal setting: 1/2 × 1/2 = 1/4, or 25% expected QBER. Partial\n     interception gives a smaller contribution.\n\n\n\n\n3.4: the observed value fluctuates around an expectation.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                     12 / 16"
+  },
+  {
+   "page": 13,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                        EXPERIMENT 3.4\n\n\n\n\n13 COW shows why QBER is not enough\n1.   COW encodes data in arrival times. In this teaching attack, Eve can preserve those data bits\n     while damaging coherence.\n2.   The monitoring line’s visibility can expose the disturbance even when the key-error rate\n     stays low.\n3.   E91 similarly uses Bell-test evidence in addition to key errors. An insufficient test sample\n     also matters.\n\n\n\n\nA low QBER is not a universal certificate that Eve is absent.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                    13 / 16"
+  },
+  {
+   "page": 14,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                EXPERIMENT 3.5: PLANNED\n\n\n\n\n14 Bridge to authenticated control\n1.   A complete application needs authenticated messages, replay protection, action permissions\n     and a policy for unavailable key material.\n2.   Experiment 3.5 is planned, not runnable in this release. Its proposed bridge would display\n     key-pool consumption and command verification.\n3.   Keep raw teaching bits, estimated secret length and deployed secret keys visibly distinct.\n     Independent links must not reuse one run as two independent sources.\n\n\n\n\nKey establishment is one component of a control-security system.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                     14 / 16"
+  },
+  {
+   "page": 15,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                         DISCUSS\n\n\n\n\n15 Readiness check\n1.   In ideal BB84, why is about half of the detected data discarded during sifting?\n2.   Why can a small run with zero observed errors produce no secret-key estimate?\n3.   Can Eve be undetected by the QBER plot but detected by another protocol-specific test?\n\n\n\n\nBefore 3.3, predict the funnel and describe one discarded pulse.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                 15 / 16"
+  },
+  {
+   "page": 16,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 3                                                          REFERENCES\n\n\n\n\n16 Scope and reading\n1.   Included: explicit teaching state measurements, sifting, sampling, selected attack models\n     and finite-key length estimates.\n2.   Not executed: error reconciliation and privacy amplification. No hardware simulation or\n     complete protocol-specific proof for every option.\n3.   Read docs/06-lab3-quantum-key.md and docs/09-models-limits-and-findings.md. External\n     background: Scarani et al. (2009), The Security of Practical Quantum Key Distribution,\n     arXiv:0802.4155.\n\n\n\nUse careful labels: observed errors, upper bound, raw bits and estimated secret length.\n\nQuantum key establishment | Background before experimentation | Release 2.2.0                    16 / 16"
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+# The student window needs only Qt. Everything else it uses is the Python standard library.
+PySide6-Essentials>=6.6

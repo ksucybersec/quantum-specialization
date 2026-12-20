@@ -1,0 +1,995 @@
+{
+  "pack_schema": 3,
+  "lab": "lab1",
+  "title": "How a microgrid works",
+  "content_version": "3.1.0",
+  "order": 1,
+  "background": {
+    "image": null,
+    "caption": "Figure slot: drop a PNG into content/assets and name it here."
+  },
+  "intro": "A microgrid is a small electrical system that can run on its own. It has generation (solar, wind, a small nuclear reactor), demand (the people and machines using power), and a way to keep the two in balance second by second. In this lab you see how weather and the time of day change what a microgrid can produce, whether supply meets demand, and how the grid's frequency reacts when something goes wrong. Frequency is the heartbeat of the system: 60 Hz when supply equals demand, falling when there is too little generation. The last experiment connects the network to the grid: what happens to control when the communications get busy.",
+  "experiments": [
+    {
+      "id": "1.1",
+      "title": "Solar over a day",
+      "status": "ready",
+      "engine_experiment": "lab.power.solar_day",
+      "lesson_id": "lab1",
+      "question": "How much do the sun, the clouds and your location change a solar array's output?",
+      "params": [
+        {
+          "name": "weather",
+          "label": "Weather",
+          "type": "choice",
+          "choices": [
+            "clear",
+            "partly cloudy",
+            "overcast",
+            "compare all"
+          ],
+          "default": "compare all"
+        },
+        {
+          "name": "latitude_deg",
+          "label": "Latitude",
+          "type": "number",
+          "min": 0,
+          "max": 65,
+          "step": 5,
+          "decimals": 0,
+          "default": 35,
+          "unit": "deg"
+        },
+        {
+          "name": "capacity_kw",
+          "label": "Array size",
+          "type": "number",
+          "min": 10,
+          "max": 1000,
+          "step": 10,
+          "decimals": 0,
+          "default": 100,
+          "unit": "kW"
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "{selected}: {energy_kwh:.0f} kWh over the day, peak {peak_kw:.0f} kW, capacity factor {cf_pct:.0f}%, sun above 2% of capacity for {sun_hours:.1f} h. Whole-day energy for each weather: clear {clear_kwh:.0f}, partly cloudy {partly_kwh:.0f}, overcast {overcast_kwh:.0f} kWh. The clear-sky limit curve (sun angle only, no clouds) would give {limit_kwh:.0f} kWh.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Clear day",
+            "setup": {
+              "params": {
+                "weather": "clear",
+                "latitude_deg": 35,
+                "capacity_kw": 100
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Overcast day",
+            "setup": {
+              "params": {
+                "weather": "overcast",
+                "latitude_deg": 35,
+                "capacity_kw": 100
+              },
+              "seed": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "1.2",
+      "title": "Wind over a day",
+      "status": "ready",
+      "engine_experiment": "lab.power.wind_day",
+      "lesson_id": "lab1",
+      "question": "Why is wind power so much harder to predict, and so sensitive to wind speed?",
+      "params": [
+        {
+          "name": "wind_class",
+          "label": "Wind",
+          "type": "choice",
+          "choices": [
+            "calm",
+            "moderate",
+            "windy",
+            "compare all"
+          ],
+          "default": "compare all"
+        },
+        {
+          "name": "turbulence",
+          "label": "Gustiness",
+          "type": "number",
+          "min": 0.05,
+          "max": 0.4,
+          "step": 0.05,
+          "decimals": 2,
+          "default": 0.15
+        },
+        {
+          "name": "capacity_kw",
+          "label": "Turbine rating",
+          "type": "number",
+          "min": 10,
+          "max": 1000,
+          "step": 10,
+          "decimals": 0,
+          "default": 100,
+          "unit": "kW"
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "{selected} wind (mean {mean_ms:.0f} m/s): {energy_kwh:.0f} kWh over the day, capacity factor {cf_pct:.1f}%, output between {min_kw:.1f} and {peak_kw:.1f} kW. Whole-day energy: calm {calm_kwh:.0f}, moderate {moderate_kwh:.0f}, windy {windy_kwh:.0f} kWh. In this model, between the cut-in speed and the rated speed, output grows roughly with the cube of wind speed.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Calm wind",
+            "setup": {
+              "params": {
+                "wind_class": "calm",
+                "turbulence": 0.15,
+                "capacity_kw": 100
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Windy",
+            "setup": {
+              "params": {
+                "wind_class": "windy",
+                "turbulence": 0.15,
+                "capacity_kw": 100
+              },
+              "seed": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "1.3",
+      "title": "Supply and demand over a day",
+      "status": "ready",
+      "engine_experiment": "lab.power.mix_day",
+      "lesson_id": "lab1",
+      "question": "Can this mix of generation meet this demand, hour by hour?",
+      "params": [
+        {
+          "name": "weather",
+          "label": "Weather",
+          "type": "choice",
+          "choices": [
+            "clear",
+            "partly cloudy",
+            "overcast"
+          ],
+          "default": "partly cloudy"
+        },
+        {
+          "name": "wind_class",
+          "label": "Wind",
+          "type": "choice",
+          "choices": [
+            "calm",
+            "moderate",
+            "windy"
+          ],
+          "default": "moderate"
+        },
+        {
+          "name": "solar_kw",
+          "label": "Solar array",
+          "type": "number",
+          "min": 0,
+          "max": 2000,
+          "step": 50,
+          "decimals": 0,
+          "default": 300,
+          "unit": "kW",
+          "ui_control": "slider",
+          "tick": 10
+        },
+        {
+          "name": "wind_kw",
+          "label": "Wind turbine",
+          "type": "number",
+          "min": 0,
+          "max": 2000,
+          "step": 50,
+          "decimals": 0,
+          "default": 150,
+          "unit": "kW"
+        },
+        {
+          "name": "smr_kw",
+          "label": "Nuclear unit (SMR)",
+          "type": "number",
+          "min": 0,
+          "max": 2000,
+          "step": 50,
+          "decimals": 0,
+          "default": 150,
+          "unit": "kW"
+        },
+        {
+          "name": "peak_load_kw",
+          "label": "Peak demand",
+          "type": "number",
+          "min": 10,
+          "max": 3000,
+          "step": 50,
+          "decimals": 0,
+          "default": 300,
+          "unit": "kW",
+          "ui_control": "slider",
+          "tick": 10
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "Supply {supply_kwh:.0f} kWh against demand {demand_kwh:.0f} kWh. Shortfall {shortfall_kwh:.0f} kWh over {hours_short:.1f} h (worst {worst_kw:.0f} kW at {worst_hour:.1f} h). Surplus wasted: {surplus_kwh:.0f} kWh. Renewables supplied {renewable_pct:.0f}% of the energy.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Default mix",
+            "setup": {
+              "params": {
+                "weather": "partly cloudy",
+                "wind_class": "moderate",
+                "solar_kw": 300,
+                "wind_kw": 150,
+                "smr_kw": 150,
+                "peak_load_kw": 300
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Double the demand",
+            "setup": {
+              "params": {
+                "weather": "partly cloudy",
+                "wind_class": "moderate",
+                "solar_kw": 300,
+                "wind_kw": 150,
+                "smr_kw": 150,
+                "peak_load_kw": 600
+              },
+              "seed": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "1.4",
+      "title": "Losing generation at different times of day",
+      "status": "ready",
+      "engine_experiment": "lab.power.freq_event",
+      "lesson_id": "lab1",
+      "question": "Is the same fault more dangerous at noon than at 2 a.m.?",
+      "params": [
+        {
+          "name": "event",
+          "label": "Fault",
+          "type": "choice",
+          "choices": [
+            "lose generation",
+            "load surge"
+          ],
+          "default": "lose generation"
+        },
+        {
+          "name": "hour",
+          "label": "Time of day",
+          "type": "number",
+          "min": 0,
+          "max": 23.75,
+          "step": 0.25,
+          "decimals": 2,
+          "default": 13,
+          "unit": "h",
+          "ui_control": "slider",
+          "tick": 0.25
+        },
+        {
+          "name": "weather",
+          "label": "Weather",
+          "type": "choice",
+          "choices": [
+            "clear",
+            "partly cloudy",
+            "overcast"
+          ],
+          "default": "clear"
+        },
+        {
+          "name": "size_kw",
+          "label": "Fault size",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "step": 1,
+          "decimals": 0,
+          "default": 20,
+          "unit": "kW",
+          "ui_control": "slider",
+          "tick": 5
+        },
+        {
+          "name": "solar_kw",
+          "label": "Solar array",
+          "type": "number",
+          "min": 0,
+          "max": 2000,
+          "step": 50,
+          "decimals": 0,
+          "default": 250,
+          "unit": "kW"
+        },
+        {
+          "name": "smr_kw",
+          "label": "Nuclear unit (SMR)",
+          "type": "number",
+          "min": 0,
+          "max": 2000,
+          "step": 50,
+          "decimals": 0,
+          "default": 100,
+          "unit": "kW"
+        },
+        {
+          "name": "load_kw",
+          "label": "Demand",
+          "type": "number",
+          "min": 50,
+          "max": 3000,
+          "step": 50,
+          "decimals": 0,
+          "default": 400,
+          "unit": "kW"
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "{event} at {hour:.2f} h: solar was {pv_kw:.0f} kW ({pv_share_pct:.0f}% of demand). Frequency fell to {nadir_hz:.2f} Hz (island collapsed: {collapsed}; solar inverters tripped: {der_tripped}). At 02:00, with no sun: {night_nadir_hz:.2f} Hz (collapsed: {night_collapsed}). Near thresholds this model can switch abruptly between outcomes.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Fault at 13:00",
+            "setup": {
+              "params": {
+                "event": "lose generation",
+                "hour": 13,
+                "weather": "clear",
+                "size_kw": 100,
+                "solar_kw": 250,
+                "smr_kw": 100,
+                "load_kw": 400
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Same fault at 02:00",
+            "setup": {
+              "params": {
+                "event": "lose generation",
+                "hour": 2,
+                "weather": "clear",
+                "size_kw": 100,
+                "solar_kw": 250,
+                "smr_kw": 100,
+                "load_kw": 400
+              },
+              "seed": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "1.5",
+      "title": "When communications degrade",
+      "status": "ready",
+      "engine_experiment": "lab.net.degrade_scan",
+      "lesson_id": "lab1",
+      "question": "What happens to the microgrid's control when the network gets busy?",
+      "params": [
+        {
+          "name": "flood_class",
+          "label": "Type of background traffic",
+          "type": "choice",
+          "choices": [
+            "control (MMS)",
+            "telemetry (C37.118)",
+            "bulk (DNP3)"
+          ],
+          "default": "control (MMS)"
+        },
+        {
+          "name": "max_intensity",
+          "label": "Up to (messages per tick)",
+          "type": "int",
+          "min": 50,
+          "max": 400,
+          "step": 50,
+          "default": 200
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "{flood_class} traffic from 0 up to {max} messages per tick: control setpoints on time fall from {ontime0:.0f}% to {ontime_max:.0f}%, and control sits in local fallback {fallback_max:.0f}% of the time. Energy not served changed by {eens_change:+.3f} kWh ({crit_change:+.3f} kWh for critical loads): local fallback keeps the lights on, but with less coordination.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Control traffic",
+            "setup": {
+              "params": {
+                "flood_class": "control (MMS)",
+                "max_intensity": 200
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Bulk traffic",
+            "setup": {
+              "params": {
+                "flood_class": "bulk (DNP3)",
+                "max_intensity": 200
+              },
+              "seed": 7
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "curriculum_id": "edu-lab-v1",
+  "quiz": {
+    "version": 2,
+    "pass_pct": 70,
+    "questions": [
+      {
+        "id": "t1",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "1.1",
+        "prompt": "Experiment 1.1 models a solar array over one day. Which of these does the model NOT include?",
+        "options": [
+          "The angle of the sun through the day",
+          "The effect of clouds on the output",
+          "Seasons and panel temperature",
+          "The size of the array"
+        ],
+        "answer": 2,
+        "explanation": "The model uses the sun angle, the weather and the array size. It has no seasons and no panel temperature effect, so treat its numbers as a teaching model."
+      },
+      {
+        "id": "s1.1",
+        "slot": "s1.1",
+        "kind": "simulation",
+        "experiment": "1.1",
+        "prompt": "Run experiment 1.1 with setup A (Clear day) and setup B (Overcast day). Which produced more energy over the day?",
+        "options": [
+          "Setup A (Clear day)",
+          "Setup B (Overcast day)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "Clouds cut the sunlight reaching the array, so the overcast day gives far less energy than the clear day at the same place and array size. Engine result: Setup A: 607.5 kWh; setup B: 84.9 kWh.",
+        "setups": [
+          {
+            "experiment": "1.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "energy_kwh",
+          "unit": "kWh",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t2",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "1.2",
+        "prompt": "In this model, between the cut-in speed and the rated speed, how does a wind turbine's output grow with wind speed?",
+        "options": [
+          "In direct proportion to the speed",
+          "Roughly with the cube of the speed",
+          "With the square of the speed",
+          "It stays constant"
+        ],
+        "answer": 1,
+        "explanation": "Wind power follows the cube of the speed, so a modest rise in average wind gives a much larger rise in energy."
+      },
+      {
+        "id": "s1.2",
+        "slot": "s1.2",
+        "kind": "simulation",
+        "experiment": "1.2",
+        "prompt": "Run experiment 1.2 with setup A (Calm wind) and setup B (Windy). Which produced more energy over the day?",
+        "options": [
+          "Setup A (Calm wind)",
+          "Setup B (Windy)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "Output rises steeply with wind speed (roughly with its cube between cut-in and rated speed) and the calm day sits near the cut-in speed, so the windy day gives far more energy. Engine result: Setup A: 7.63 kWh; setup B: 1248.2 kWh.",
+        "setups": [
+          {
+            "experiment": "1.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "energy_kwh",
+          "unit": "kWh",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t3",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "1.3",
+        "prompt": "A microgrid makes more energy over the whole day than its demand needs, yet it is short of power in the evening. Which statement explains this best?",
+        "options": [
+          "Energy is lost in the wires overnight",
+          "Supply and demand must match at every moment, and without storage the daytime surplus cannot cover the evening",
+          "Demand always rises when generation falls",
+          "Solar panels stop working when it is cold"
+        ],
+        "answer": 1,
+        "explanation": "Supply and demand have to balance second by second. Without storage such as a battery, extra daytime energy is wasted and cannot cover the evening."
+      },
+      {
+        "id": "s1.3",
+        "slot": "s1.3",
+        "kind": "simulation",
+        "experiment": "1.3",
+        "prompt": "Run experiment 1.3 with setup A (Default mix) and setup B (Double the demand). Which left more demand unserved (a larger shortfall)?",
+        "options": [
+          "Setup A (Default mix)",
+          "Setup B (Double the demand)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "The same generation has to cover twice the demand, so far more demand is left unserved, mainly in the hours when little is generated. Engine result: Setup A: 412.3 kWh; setup B: 4835.3 kWh.",
+        "setups": [
+          {
+            "experiment": "1.3",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.3",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "shortfall_kwh",
+          "unit": "kWh",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t4",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "1.4",
+        "prompt": "In an islanded 60 Hz microgrid, what does a falling frequency tell you?",
+        "options": [
+          "Generation is higher than demand",
+          "Demand has exactly matched supply",
+          "Generation is lower than demand",
+          "The voltage has risen"
+        ],
+        "answer": 2,
+        "explanation": "Frequency is 60 Hz when supply equals demand and falls when there is too little generation."
+      },
+      {
+        "id": "s1.4",
+        "slot": "s1.4",
+        "kind": "simulation",
+        "experiment": "1.4",
+        "prompt": "Run experiment 1.4 with setup A (Fault at 13:00) and setup B (Same fault at 02:00). Which reached the lower frequency (the deeper nadir)?",
+        "options": [
+          "Setup A (Fault at 13:00)",
+          "Setup B (Same fault at 02:00)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "At 13:00 a larger share of the supply is solar, which is grid-following and adds no inertia, so the same loss pushes the frequency lower than at 02:00. Engine result: Setup A: 56.17 Hz; setup B: 57.73 Hz.",
+        "setups": [
+          {
+            "experiment": "1.4",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.4",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "nadir_hz",
+          "unit": "Hz",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t5",
+        "slot": "t5",
+        "kind": "theory",
+        "experiment": "1.4",
+        "prompt": "The same loss of generation hits two islanded grids. The second grid has twice the inertia of the machines online. How does the initial rate of fall of the frequency (ROCOF) compare?",
+        "options": [
+          "The same in both",
+          "The second grid falls twice as fast",
+          "The second grid does not fall at all",
+          "The second grid falls half as fast"
+        ],
+        "answer": 3,
+        "explanation": "ROCOF = f0 x dP / (2H), so doubling the inertia H halves the initial rate of fall. Inertia sets how fast the frequency starts to fall; it does not remove the loss."
+      },
+      {
+        "id": "s1.5",
+        "slot": "s1.5",
+        "kind": "simulation",
+        "experiment": "1.5",
+        "prompt": "Run experiment 1.5 with setup A (Control traffic) and setup B (Bulk traffic). At the highest traffic level, in which did fewer control setpoints arrive on time?",
+        "options": [
+          "Setup A (Control traffic)",
+          "Setup B (Bulk traffic)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "Control-class traffic delays the control setpoints much more than bulk traffic does; the class of the traffic matters, not only how much of it there is. Engine result: Setup A: 5.2 %; setup B: 100.0 %.",
+        "setups": [
+          {
+            "experiment": "1.5",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.5",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "ontime_max",
+          "unit": "%",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t6",
+        "slot": "t6",
+        "kind": "theory",
+        "experiment": "1.5",
+        "prompt": "In experiment 1.5, what is 'local fallback'?",
+        "options": [
+          "The grid disconnects all loads",
+          "Controllers act on their own local measurements instead of waiting for network setpoints",
+          "Traffic is rerouted to a second network",
+          "The batteries start charging"
+        ],
+        "answer": 1,
+        "explanation": "When setpoints arrive too late, control falls back to local mode: it keeps the lights on, with less coordination."
+      },
+      {
+        "id": "t1b",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "1.1",
+        "prompt": "A student wants to compare a tilted solar panel with a flat one using experiment 1.1. What can this model tell them?",
+        "options": [
+          "The energy difference caused by panel tilt",
+          "Only the effect of weather and sun angle; tilt is outside this model",
+          "The best tilt for every season",
+          "How temperature changes the best tilt"
+        ],
+        "answer": 1,
+        "explanation": "The solar model varies sun angle and cloud cover. It has no panel-tilt input, so these runs cannot isolate a tilt effect."
+      },
+      {
+        "id": "s1.1b",
+        "slot": "s1.1",
+        "kind": "simulation",
+        "experiment": "1.1",
+        "prompt": "Run experiment 1.1 with setups A and B. Which day reached the lower peak solar power?",
+        "options": [
+          "Setup A (Clear day)",
+          "Setup B (Overcast day)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "Cloud cover reduces the strongest output as well as the day's energy. Engine result: Setup A: 79.55 kW; setup B: 14.72 kW.",
+        "setups": [
+          {
+            "experiment": "1.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "peak_kw",
+          "unit": "kW",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t2b",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "1.2",
+        "prompt": "This turbine cuts in at 3 m/s and reaches rated output at 12 m/s. In this model its output grows with the cube of the speed above cut-in. If the wind rises from 6 to 9 m/s, about how many times larger is the output?",
+        "options": [
+          "2 times",
+          "4 times",
+          "8 times",
+          "It stays unchanged"
+        ],
+        "answer": 2,
+        "explanation": "The speed above cut-in rises from 3 to 6 m/s, doubling. This model cubes that fraction, so output grows by about eight times."
+      },
+      {
+        "id": "s1.2b",
+        "slot": "s1.2",
+        "kind": "simulation",
+        "experiment": "1.2",
+        "prompt": "Run experiment 1.2 with setups A and B. Which wind day had the lower minimum 15-minute power output?",
+        "options": [
+          "Setup A (Calm wind)",
+          "Setup B (Windy)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "Calm wind can leave the turbine barely generating even in its weakest 15-minute interval. Engine result: Setup A: 0.10 kW; setup B: 35.19 kW.",
+        "setups": [
+          {
+            "experiment": "1.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "min_kw",
+          "unit": "kW",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t3b",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "1.3",
+        "prompt": "In experiment 1.3, solar supply exceeds demand at noon, but demand exceeds supply in the evening. What happens to the noon excess?",
+        "options": [
+          "It automatically supplies the evening shortage",
+          "It is wasted unless storage is added",
+          "It raises the turbine's output after sunset",
+          "It reduces the evening demand curve"
+        ],
+        "answer": 1,
+        "explanation": "This setup has no battery. Its noon surplus is wasted, so it cannot be moved to the evening shortfall."
+      },
+      {
+        "id": "s1.3b",
+        "slot": "s1.3",
+        "kind": "simulation",
+        "experiment": "1.3",
+        "prompt": "Run experiment 1.3 with setups A and B. Which wasted more surplus energy during the day?",
+        "options": [
+          "Setup A (Default mix)",
+          "Setup B (Double the demand)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "The default demand sometimes leaves unused generation. With doubled demand, this run has no surplus to waste. Engine result: Setup A: 531.7 kWh; setup B: 0.0 kWh.",
+        "setups": [
+          {
+            "experiment": "1.3",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.3",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "surplus_kwh",
+          "unit": "kWh",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t4b",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "1.4",
+        "prompt": "An islanded 60 Hz grid briefly has more generation than demand. Which way does its frequency initially move?",
+        "options": [
+          "Upward",
+          "Downward",
+          "It must stay exactly at 60 Hz",
+          "It becomes a voltage reading"
+        ],
+        "answer": 0,
+        "explanation": "When generation exceeds the load, the spinning system speeds up and frequency rises."
+      },
+      {
+        "id": "s1.4b",
+        "slot": "s1.4",
+        "kind": "simulation",
+        "experiment": "1.4",
+        "prompt": "Run experiment 1.4 with setups A and B and look at how steeply the frequency falls in the first second. Which fault made the frequency start falling more slowly?",
+        "options": [
+          "Setup A (Fault at 13:00)",
+          "Setup B (Same fault at 02:00)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "At 02:00 there is no solar, so more of the supply comes from machines with inertia and the same loss starts the fall more gently. Engine result: Setup A: 7.65 Hz/s; setup B: 4.54 Hz/s.",
+        "setups": [
+          {
+            "experiment": "1.4",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.4",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "rocof",
+          "unit": "Hz/s",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t5b",
+        "slot": "t5",
+        "kind": "theory",
+        "experiment": "1.4",
+        "prompt": "The generation loss doubles while grid inertia stays the same. What happens to the initial rate of frequency fall?",
+        "options": [
+          "It halves",
+          "It doubles",
+          "It stays the same",
+          "It becomes zero"
+        ],
+        "answer": 1,
+        "explanation": "The initial ROCOF is proportional to the power imbalance when inertia stays fixed, so twice the loss means twice the initial fall rate."
+      },
+      {
+        "id": "s1.5b",
+        "slot": "s1.5",
+        "kind": "simulation",
+        "experiment": "1.5",
+        "prompt": "Run experiment 1.5 with setups A and B. At the highest background traffic, which spent less time in local fallback?",
+        "options": [
+          "Setup A (Control traffic)",
+          "Setup B (Bulk traffic)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "Bulk traffic has lower priority, so control setpoints can still get through and local fallback stays low. Engine result: Setup A: 86.1 %; setup B: 0.0 %.",
+        "setups": [
+          {
+            "experiment": "1.5",
+            "setup": "A"
+          },
+          {
+            "experiment": "1.5",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "fallback_max",
+          "unit": "%",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t6b",
+        "slot": "t6",
+        "kind": "theory",
+        "experiment": "1.5",
+        "prompt": "When experiment 1.5 enters local fallback, which trade-off should an operator expect?",
+        "options": [
+          "Better coordination because setpoints arrive sooner",
+          "Local control can keep service going, with weaker coordination",
+          "All generators stop immediately",
+          "The network gains capacity"
+        ],
+        "answer": 1,
+        "explanation": "Local droop control can continue when setpoints are late, but it coordinates the devices less well."
+      }
+    ]
+  }
+}

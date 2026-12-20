@@ -1,0 +1,993 @@
+{
+  "pack_schema": 3,
+  "curriculum_id": "edu-lab-v1",
+  "lab": "lab2",
+  "title": "Classical communications and SCADA",
+  "content_version": "3.1.0",
+  "order": 2,
+  "background": {
+    "image": null,
+    "caption": "Figure slot: drop a PNG into content/assets and name it here."
+  },
+  "intro": "The control centre, an RTU (remote terminal unit) and a protection relay talk over a small Ethernet network through one switch. In this lab you watch real industrial protocol frames cross that network: Modbus/TCP and DNP3 reads, an IEC 60870-5-104 select-before-operate command, and IEC 61850 GOOSE messages. Every frame is built with the same encoders the research simulator uses, and Wireshark decodes them the same way. You will see how long a frame takes on each link, what happens when a link cannot keep up, and what the bytes actually say. This is a teaching network model, not ns-3: four devices by default (experiment 2.1 can also use other layouts), first-in first-out queues with room for 100 waiting frames, and no TCP retransmission. In experiment 2.1 you can choose the network: a star (one switch), a ring, a partial mesh, a hierarchy with substation gateways, or a meshed backbone. A failure may begin before the run or at a chosen time while frames are moving, so you can watch routes change. Messages emitted after a failure are listed as not transmitted when no route remains. The larger network adds RTU 2 and Protection relay 2 in the Hierarchical and Meshed backbone networks. In 2.1, compare the path before and after a failure. In 2.1, choose From and To to change which devices exchange the selected protocol's packets. In 2.2, choose From and To to change the sender and receiver of every request in the burst. In 2.2, watch the slow access cable's queue as the failure changes routes.",
+  "experiments": [
+    {
+      "id": "2.1",
+      "title": "Telemetry and control paths",
+      "status": "ready",
+      "engine_experiment": "lab.net.paths",
+      "lesson_id": "lab2",
+      "preset_version": "1",
+      "requires_engine_features": [
+        "network_trace_v1",
+        "network_topology_v2",
+        "network_topology_v3"
+      ],
+      "requires_window_features": [
+        "network_canvas_v1",
+        "network_topology_v3"
+      ],
+      "question": "Which way do telemetry and control messages travel, and how long does each step take?",
+      "params": [
+        {
+          "name": "protocol",
+          "label": "Protocol",
+          "type": "choice",
+          "choices": [
+            "modbus",
+            "dnp3",
+            "iec104",
+            "goose"
+          ],
+          "default": "modbus"
+        },
+        {
+          "name": "link_kbps",
+          "label": "Link speed",
+          "type": "int",
+          "min": 100,
+          "max": 100000,
+          "step": 100,
+          "default": 1000,
+          "unit": "kbit/s"
+        },
+        {
+          "name": "propagation_ms",
+          "label": "Delay per link",
+          "type": "int",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "default": 2,
+          "unit": "ms"
+        },
+        {
+          "name": "topology",
+          "label": "Network",
+          "type": "choice",
+          "choices": [
+            "star",
+            "ring",
+            "partial_mesh",
+            "hierarchy",
+            "meshed_backbone"
+          ],
+          "default": "star",
+          "choice_labels": {
+            "star": "Star",
+            "ring": "Ring",
+            "partial_mesh": "Partial mesh",
+            "hierarchy": "Hierarchical",
+            "meshed_backbone": "Meshed backbone"
+          }
+        },
+        {
+          "name": "failure",
+          "label": "Failure",
+          "type": "choice",
+          "choices": [
+            "none",
+            "route_cable",
+            "route_device"
+          ],
+          "default": "none",
+          "choice_labels": {
+            "none": "None",
+            "route_cable": "Route cable",
+            "route_device": "Route device"
+          }
+        },
+        {
+          "name": "failure_timing",
+          "label": "Failure time",
+          "type": "choice",
+          "choices": [
+            "before_run",
+            "during_run"
+          ],
+          "default": "before_run",
+          "choice_labels": {
+            "before_run": "Before the run",
+            "during_run": "During the run"
+          }
+        },
+        {
+          "name": "failure_time_ms",
+          "label": "At",
+          "type": "int",
+          "min": 0,
+          "max": 1000,
+          "step": 1,
+          "default": 6,
+          "unit": "ms"
+        },
+        {
+          "name": "traffic_set",
+          "label": "Devices",
+          "type": "choice",
+          "choices": [
+            "common_endpoints",
+            "expanded_hierarchy"
+          ],
+          "default": "common_endpoints",
+          "choice_labels": {
+            "common_endpoints": "Smaller network",
+            "expanded_hierarchy": "Larger network"
+          }
+        },
+        {
+          "name": "source_device",
+          "label": "From",
+          "type": "choice",
+          "choices": [
+            "control",
+            "rtu",
+            "relay",
+            "rtu2",
+            "relay2"
+          ],
+          "default": "control",
+          "choice_labels": {
+            "control": "Control centre",
+            "rtu": "RTU",
+            "relay": "Protection relay",
+            "rtu2": "RTU 2",
+            "relay2": "Protection relay 2"
+          }
+        },
+        {
+          "name": "destination_device",
+          "label": "To",
+          "type": "choice",
+          "choices": [
+            "rtu",
+            "control",
+            "relay",
+            "rtu2",
+            "relay2"
+          ],
+          "default": "rtu",
+          "choice_labels": {
+            "control": "Control centre",
+            "rtu": "RTU",
+            "relay": "Protection relay",
+            "rtu2": "RTU 2",
+            "relay2": "Protection relay 2"
+          }
+        }
+      ],
+      "seed": {
+        "default": 0,
+        "editable": false
+      },
+      "summary": "{protocol_label}: {frames_emitted} frames sent, {frames_delivered} delivered, {frames_dropped} dropped, {link_transmissions} link transmissions. The first frame ({first_role}, {first_bytes} bytes) arrived after {first_delay_ms:.3f} ms; putting its bits on one link took {first_serialization_ms:.3f} ms. The whole exchange was over after {completion_ms:.3f} ms.",
+      "summary_no_frame": "{protocol_label}: no frame was sent because {no_frame_reason}. Nothing crossed a cable, so there is no delay or completion time to report.",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Modbus read",
+            "setup": {
+              "params": {
+                "protocol": "modbus",
+                "link_kbps": 1000,
+                "propagation_ms": 2,
+                "topology": "star",
+                "failure": "none",
+                "traffic_set": "common_endpoints"
+              },
+              "seed": 0
+            }
+          },
+          {
+            "id": "B",
+            "label": "IEC-104 select before operate",
+            "setup": {
+              "params": {
+                "protocol": "iec104",
+                "link_kbps": 1000,
+                "propagation_ms": 2,
+                "topology": "star",
+                "failure": "none",
+                "traffic_set": "common_endpoints"
+              },
+              "seed": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "2.2",
+      "title": "Bursts, queues and drops",
+      "status": "ready",
+      "engine_experiment": "lab.net.burst",
+      "lesson_id": "lab2",
+      "preset_version": "1",
+      "requires_engine_features": [
+        "network_trace_v1",
+        "network_topology_v2",
+        "network_topology_v3"
+      ],
+      "requires_window_features": [
+        "network_canvas_v1",
+        "network_topology_v3"
+      ],
+      "question": "What happens when requests arrive faster than a link can send them?",
+      "params": [
+        {
+          "name": "burst_count",
+          "label": "Requests in the burst",
+          "type": "int",
+          "min": 1,
+          "max": 250,
+          "step": 1,
+          "default": 150,
+          "ui_control": "slider",
+          "tick": 1
+        },
+        {
+          "name": "interval_ms",
+          "label": "Time between requests",
+          "type": "int",
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "default": 1,
+          "unit": "ms",
+          "ui_control": "slider",
+          "tick": 1
+        },
+        {
+          "name": "bottleneck_kbps",
+          "label": "Last link speed",
+          "type": "int",
+          "min": 10,
+          "max": 1000,
+          "step": 10,
+          "default": 100,
+          "unit": "kbit/s",
+          "help": "The speed of the last cable into the To device.",
+          "ui_control": "slider",
+          "tick": 10
+        },
+        {
+          "name": "propagation_ms",
+          "label": "Delay per link",
+          "type": "int",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "default": 2,
+          "unit": "ms"
+        },
+        {
+          "name": "topology",
+          "label": "Network",
+          "type": "choice",
+          "choices": [
+            "star",
+            "ring",
+            "partial_mesh",
+            "hierarchy",
+            "meshed_backbone"
+          ],
+          "default": "star",
+          "choice_labels": {
+            "star": "Star",
+            "ring": "Ring",
+            "partial_mesh": "Partial mesh",
+            "hierarchy": "Hierarchical",
+            "meshed_backbone": "Meshed backbone"
+          }
+        },
+        {
+          "name": "failure",
+          "label": "Failure",
+          "type": "choice",
+          "choices": [
+            "none",
+            "route_cable",
+            "route_device"
+          ],
+          "default": "none",
+          "choice_labels": {
+            "none": "None",
+            "route_cable": "Route cable",
+            "route_device": "Route device"
+          }
+        },
+        {
+          "name": "failure_timing",
+          "label": "Failure time",
+          "type": "choice",
+          "choices": [
+            "before_run",
+            "during_run"
+          ],
+          "default": "before_run",
+          "choice_labels": {
+            "before_run": "Before the run",
+            "during_run": "During the run"
+          }
+        },
+        {
+          "name": "failure_time_ms",
+          "label": "At",
+          "type": "int",
+          "min": 0,
+          "max": 5000,
+          "step": 1,
+          "default": 50,
+          "unit": "ms"
+        },
+        {
+          "name": "traffic_set",
+          "label": "Devices",
+          "type": "choice",
+          "choices": [
+            "common_endpoints",
+            "expanded_hierarchy"
+          ],
+          "default": "common_endpoints",
+          "choice_labels": {
+            "common_endpoints": "Smaller network",
+            "expanded_hierarchy": "Larger network"
+          }
+        },
+        {
+          "name": "source_device",
+          "label": "From",
+          "type": "choice",
+          "choices": [
+            "control",
+            "rtu",
+            "relay",
+            "rtu2",
+            "relay2"
+          ],
+          "default": "control",
+          "choice_labels": {
+            "control": "Control centre",
+            "rtu": "RTU",
+            "relay": "Protection relay",
+            "rtu2": "RTU 2",
+            "relay2": "Protection relay 2"
+          }
+        },
+        {
+          "name": "destination_device",
+          "label": "To",
+          "type": "choice",
+          "choices": [
+            "rtu",
+            "control",
+            "relay",
+            "rtu2",
+            "relay2"
+          ],
+          "default": "rtu",
+          "choice_labels": {
+            "control": "Control centre",
+            "rtu": "RTU",
+            "relay": "Protection relay",
+            "rtu2": "RTU 2",
+            "relay2": "Protection relay 2"
+          }
+        }
+      ],
+      "seed": {
+        "default": 0,
+        "editable": false
+      },
+      "summary_no_frame": "{burst_count} Modbus requests were planned, but none was sent because {no_frame_reason}. Nothing crossed a cable, so no queue formed and no frame was dropped.",
+      "summary_endpoints": "{burst_count} Modbus requests, one every {interval_ms} ms, from {source_text} to {destination_text}, through a {bottleneck_kbps} kbit/s link into {destination_text}: the queue there peaked at {peak_waiting} of 100 waiting frames and {drops_total} frames were dropped ({drops_bottleneck} on that link, {drops_elsewhere} elsewhere; first drop {first_drop_text}). {complete} transactions completed and {incomplete} got no answer. Round trip: mean {mean_rtt_text}, worst {max_rtt_text}. Each request takes {request_service_ms:.2f} ms to send on the slow link.",
+      "summary": "{burst_count} Modbus requests, one every {interval_ms} ms, through a {bottleneck_kbps} kbit/s last link: the queue there peaked at {peak_waiting} of 100 waiting frames and {drops_total} frames were dropped ({drops_bottleneck} on that link, {drops_elsewhere} elsewhere; first drop {first_drop_text}). {complete} transactions completed and {incomplete} got no answer. Round trip: mean {mean_rtt_text}, worst {max_rtt_text}. Each request takes {request_service_ms:.2f} ms to send on the slow link.",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Slow link",
+            "setup": {
+              "params": {
+                "burst_count": 150,
+                "interval_ms": 1,
+                "bottleneck_kbps": 100,
+                "propagation_ms": 2,
+                "topology": "star",
+                "failure": "none",
+                "traffic_set": "common_endpoints"
+              },
+              "seed": 0
+            }
+          },
+          {
+            "id": "B",
+            "label": "Ten times faster link",
+            "setup": {
+              "params": {
+                "burst_count": 150,
+                "interval_ms": 1,
+                "bottleneck_kbps": 1000,
+                "propagation_ms": 2,
+                "topology": "star",
+                "failure": "none",
+                "traffic_set": "common_endpoints"
+              },
+              "seed": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "2.3",
+      "title": "Reading protocol frames",
+      "status": "ready",
+      "engine_experiment": "lab.net.frames",
+      "lesson_id": "lab2",
+      "preset_version": "1",
+      "requires_engine_features": [
+        "network_trace_v1"
+      ],
+      "requires_window_features": [
+        "network_canvas_v1"
+      ],
+      "question": "What is actually inside an industrial protocol frame?",
+      "params": [
+        {
+          "name": "protocol",
+          "label": "Protocol",
+          "type": "choice",
+          "choices": [
+            "modbus",
+            "dnp3",
+            "iec104",
+            "goose"
+          ],
+          "default": "modbus"
+        }
+      ],
+      "seed": {
+        "default": 0,
+        "editable": false
+      },
+      "summary": "{protocol_label}: {n_frames} frames, {total_bytes} bytes in all ({smallest} to {largest} bytes each). In the first frame {app_bytes_first} bytes belong to the protocol itself and {overhead_first} to the headers around it (IP and TCP used: {has_ip}). {parse_ok} of {n_frames} frames decoded cleanly from their stored bytes. Open the Network tab, pick a frame and click a field to see its bytes.",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "DNP3 frames",
+            "setup": {
+              "params": {
+                "protocol": "dnp3"
+              },
+              "seed": 0
+            },
+            "inspect": {
+              "protocol": "dnp3",
+              "role": "DNP3 response",
+              "layer": "DNP3 application",
+              "field": "Function code"
+            }
+          },
+          {
+            "id": "B",
+            "label": "GOOSE frames",
+            "setup": {
+              "params": {
+                "protocol": "goose"
+              },
+              "seed": 0
+            },
+            "inspect": {
+              "protocol": "goose",
+              "role": "GOOSE publication sqNum 0",
+              "layer": "Ethernet II",
+              "field": "EtherType"
+            }
+          },
+          {
+            "id": "C",
+            "label": "Modbus frames",
+            "setup": {
+              "params": {
+                "protocol": "modbus"
+              },
+              "seed": 0
+            },
+            "inspect": {
+              "protocol": "modbus",
+              "role": "Modbus request",
+              "layer": "Modbus/TCP",
+              "field": "Quantity of registers",
+              "look_for": "Pick the Modbus request and read its Function code, Starting address, Quantity of registers and Unit ID. Each field's bytes light up in the hex dump; together they say what the client asks the RTU to read."
+            }
+          },
+          {
+            "id": "D",
+            "label": "IEC-104 frames",
+            "setup": {
+              "params": {
+                "protocol": "iec104"
+              },
+              "seed": 0
+            },
+            "inspect": {
+              "protocol": "iec104",
+              "role": "IEC-104 select",
+              "layer": "IEC 60870-5-104",
+              "field": "Type ID",
+              "look_for": "Pick the select command (frame 1) and read its Type ID and Cause of transmission, then compare it with the execute command (frame 3). Select-before-operate: the control point is armed first, and only a second command with the Select / execute field set to execute acts on it."
+            }
+          }
+        ],
+        "exercise": "Compare two frames. Run setup C, then setup A, and open the results table for each. Use its Protocol bytes column to compare the Modbus request with the DNP3 read request: how many bytes belong to each protocol, and which DNP3 layers account for the extra bytes? Then compare the Bytes column with the Protocol bytes column: what is the same for both? Write your answer in your notes."
+      }
+    }
+  ],
+  "quiz": {
+    "version": 2,
+    "pass_pct": 70,
+    "questions": [
+      {
+        "id": "t1",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "2.2",
+        "prompt": "In the lab's network model each link has a queue with room for 100 waiting frames. What happens to a request that arrives when the queue is full?",
+        "options": [
+          "It waits in a second queue",
+          "It is dropped, and TCP resends it automatically",
+          "It is dropped, and this model does not resend it",
+          "It is sent at a higher speed"
+        ],
+        "answer": 2,
+        "explanation": "The teaching model has first-in first-out queues for 100 frames and no TCP retransmission, so a request that arrives at a full queue is lost and gets no answer."
+      },
+      {
+        "id": "s2.1",
+        "slot": "s2.1",
+        "kind": "simulation",
+        "experiment": "2.1",
+        "prompt": "Run experiment 2.1 with setup A (Modbus read) and setup B (IEC-104 select before operate). Which delivered more frames?",
+        "options": [
+          "Setup A (Modbus read)",
+          "Setup B (IEC-104 select before operate)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "A Modbus read is one request and one response. IEC-104 select before operate confirms the command in two steps, select and then operate, so it needs more frames. Engine result: Setup A: 2 frames; setup B: 4 frames.",
+        "setups": [
+          {
+            "experiment": "2.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "2.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "frames_delivered",
+          "unit": "frames",
+          "direction": "higher",
+          "abs_tol": 0,
+          "rel_tol": 0
+        }
+      },
+      {
+        "id": "t2",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "2.1",
+        "prompt": "A frame crosses one link. Which two things make up the time it takes?",
+        "options": [
+          "The time to put its bits on the link (size divided by link speed) plus the delay of the link",
+          "Only the delay of the link, because bits are sent instantly",
+          "Only the link speed, because the delay is zero",
+          "The number of devices plus the number of frames"
+        ],
+        "answer": 0,
+        "explanation": "Sending the bits takes size divided by link speed, and the signal also needs the delay of the link. Which one matters more depends on the frame size and the speed."
+      },
+      {
+        "id": "s2.2",
+        "slot": "s2.2",
+        "kind": "simulation",
+        "experiment": "2.2",
+        "prompt": "Run experiment 2.2 with setup A (Slow link) and setup B (Ten times faster link). Which dropped more frames?",
+        "options": [
+          "Setup A (Slow link)",
+          "Setup B (Ten times faster link)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "At 100 kbit/s the slow link needs about 5 ms per request but requests arrive every millisecond, so its queue fills to 100 and later requests are dropped. At 1000 kbit/s it keeps up. Engine result: Setup A: 21 frames; setup B: 0 frames.",
+        "setups": [
+          {
+            "experiment": "2.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "2.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "drops_total",
+          "unit": "frames",
+          "direction": "higher",
+          "abs_tol": 0,
+          "rel_tol": 0
+        }
+      },
+      {
+        "id": "t3",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "2.3",
+        "prompt": "GOOSE messages travel without IP or TCP. What does that mean for a GOOSE frame?",
+        "options": [
+          "It needs a TCP connection set up first",
+          "It can be routed across the internet like Modbus/TCP",
+          "It is encrypted by default",
+          "It rides directly in an Ethernet frame: fewer header bytes, but it stays on the local network"
+        ],
+        "answer": 3,
+        "explanation": "GOOSE is sent straight in Ethernet frames with no IP or TCP headers, so it is lean and fast but cannot be routed across IP networks."
+      },
+      {
+        "id": "s2.3",
+        "slot": "s2.3",
+        "kind": "simulation",
+        "experiment": "2.3",
+        "prompt": "Run experiment 2.3 with setup A (DNP3 frames) and open the Network tab. What is the application function code of the DNP3 response frame (the DNP3 application layer, field Function code)?",
+        "options": [
+          "0x01",
+          "0x81",
+          "0x03"
+        ],
+        "answer": 1,
+        "explanation": "0x01 is the READ request and 0x03 is SELECT. A response carries the request's code with the top bit set, which makes the response code 0x81. Click the field in the Network tab to see its highlighted byte.",
+        "setup_ref": {
+          "experiment": "2.3",
+          "setup": "A"
+        },
+        "derive": {
+          "kind": "frame_fact",
+          "protocol": "dnp3",
+          "role": "DNP3 response",
+          "layer": "DNP3 application",
+          "field": "Function code"
+        }
+      },
+      {
+        "id": "t4",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "2.3",
+        "prompt": "In Modbus/TCP, which header field ties a response to the request it answers?",
+        "options": [
+          "The Ethernet type",
+          "The TCP window size",
+          "The transaction identifier",
+          "The frame length"
+        ],
+        "answer": 2,
+        "explanation": "A Modbus/TCP response repeats the transaction identifier of its request, which is how the client matches answers to requests."
+      },
+      {
+        "id": "s2.3c",
+        "slot": "s2.3c",
+        "kind": "simulation",
+        "experiment": "2.3",
+        "prompt": "Run experiment 2.3 with setup C (Modbus frames) and open the Network tab. In the Modbus request, how many registers does the client ask for (the Modbus/TCP layer, field Quantity of registers)?",
+        "options": [
+          "0x0001",
+          "0x0002",
+          "0x0004"
+        ],
+        "answer": 1,
+        "explanation": "The request is a read of holding registers: it gives a starting address and a quantity, two bytes each. The quantity field holds the number of registers wanted.",
+        "setup_ref": {
+          "experiment": "2.3",
+          "setup": "C"
+        },
+        "derive": {
+          "kind": "frame_fact",
+          "protocol": "modbus",
+          "role": "Modbus request",
+          "layer": "Modbus/TCP",
+          "field": "Quantity of registers"
+        }
+      },
+      {
+        "id": "t5",
+        "slot": "t5",
+        "kind": "theory",
+        "experiment": "2.2",
+        "prompt": "In experiment 2.2 the drops happen on the last link, not on the control centre's link. Why?",
+        "options": [
+          "The RTU rejects every other request",
+          "That link is the slow one: requests arrive faster than it can send them, so its queue fills",
+          "The control centre's link is longer",
+          "Frames are dropped at random on every link"
+        ],
+        "answer": 1,
+        "explanation": "A queue only grows where frames arrive faster than the link can send them. The slow link is that bottleneck; the faster link at the control centre keeps up."
+      },
+      {
+        "id": "s2.3d",
+        "slot": "s2.3d",
+        "kind": "simulation",
+        "experiment": "2.3",
+        "prompt": "Run experiment 2.3 with setup D (IEC-104 frames) and open the Network tab. In the IEC-104 select command (frame 1), what is the Type ID (the IEC 60870-5-104 layer, field Type ID)?",
+        "options": [
+          "0x2d",
+          "0x0d",
+          "0x64"
+        ],
+        "answer": 0,
+        "explanation": "Type ID 45 (0x2d) is a single command. The same type is used for the select and the execute: what tells them apart is the Select / execute bit in the command byte, so the controlled device is armed before it acts.",
+        "setup_ref": {
+          "experiment": "2.3",
+          "setup": "D"
+        },
+        "derive": {
+          "kind": "frame_fact",
+          "protocol": "iec104",
+          "role": "IEC-104 select",
+          "layer": "IEC 60870-5-104",
+          "field": "Type ID"
+        }
+      },
+      {
+        "id": "t1b",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "2.2",
+        "prompt": "A burst request was dropped at a full queue in experiment 2.2. The queue later empties. What happens to that request in this model?",
+        "options": [
+          "It is sent automatically when space returns",
+          "The model sends a TCP retransmission",
+          "It remains lost unless a new request is separately made",
+          "The switch turns it into a response"
+        ],
+        "answer": 2,
+        "explanation": "This teaching network drops a frame at a full queue and has no TCP retransmission; freeing space later does not restore it."
+      },
+      {
+        "id": "s2.1b",
+        "slot": "s2.1",
+        "kind": "simulation",
+        "experiment": "2.1",
+        "prompt": "Run experiment 2.1 with setups A and B. Which complete exchange finished sooner?",
+        "options": [
+          "Setup A (Modbus read)",
+          "Setup B (IEC-104 select before operate)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "The Modbus read needs fewer message steps, so its exchange ends sooner. Engine result: Setup A: 11.13 ms; setup B: 23.48 ms.",
+        "setups": [
+          {
+            "experiment": "2.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "2.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "completion_ms",
+          "unit": "ms",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t2b",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "2.1",
+        "prompt": "On the same link, a frame doubles in size while link speed and propagation delay stay fixed. Which part of its trip roughly doubles?",
+        "options": [
+          "Propagation delay",
+          "Time to put its bits on the link",
+          "Number of network devices",
+          "Both link speed and propagation delay"
+        ],
+        "answer": 1,
+        "explanation": "Serialization time is frame bits divided by link speed. Doubling the bits doubles that time; the fixed propagation delay does not change."
+      },
+      {
+        "id": "s2.2b",
+        "slot": "s2.2",
+        "kind": "simulation",
+        "experiment": "2.2",
+        "prompt": "Run experiment 2.2 with setups A and B. Which had the shorter mean round-trip time for completed requests?",
+        "options": [
+          "Setup A (Slow link)",
+          "Setup B (Ten times faster link)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "The faster last link clears requests without the long queue delay. Engine result: Setup A: 298.2 ms; setup B: 10.1 ms.",
+        "setups": [
+          {
+            "experiment": "2.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "2.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "mean_rtt_ms",
+          "unit": "ms",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t3b",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "2.3",
+        "prompt": "A GOOSE frame in experiment 2.3 has an Ethernet header. Which additional headers does it omit?",
+        "options": [
+          "IP and TCP",
+          "The GOOSE application fields",
+          "The Ethernet header",
+          "Every field after Ethernet"
+        ],
+        "answer": 0,
+        "explanation": "GOOSE travels directly in Ethernet in this lesson, without IP or TCP headers."
+      },
+      {
+        "id": "s2.3b",
+        "slot": "s2.3",
+        "kind": "simulation",
+        "experiment": "2.3",
+        "prompt": "Run experiment 2.3 with setups A (DNP3 frames) and B (GOOSE frames). Which first frame has fewer enclosing-header bytes before its protocol fields?",
+        "options": [
+          "Setup A (DNP3 frames)",
+          "Setup B (GOOSE frames)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "GOOSE starts after Ethernet, while DNP3 in this run has more enclosing headers. Engine result: Setup A: 54 bytes; setup B: 14 bytes.",
+        "setups": [
+          {
+            "experiment": "2.3",
+            "setup": "A"
+          },
+          {
+            "experiment": "2.3",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "overhead_first",
+          "unit": "bytes",
+          "direction": "lower",
+          "abs_tol": 0,
+          "rel_tol": 0
+        }
+      },
+      {
+        "id": "t4b",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "2.3",
+        "prompt": "A Modbus/TCP read request has transaction identifier 0x002a. Which identifier should its matching response carry?",
+        "options": [
+          "0x002a",
+          "0x002b",
+          "0x0000",
+          "The response has no identifier"
+        ],
+        "answer": 0,
+        "explanation": "The response repeats the request's transaction identifier so the client can match the two messages."
+      },
+      {
+        "id": "t5b",
+        "slot": "t5",
+        "kind": "theory",
+        "experiment": "2.2",
+        "prompt": "Only the last link in experiment 2.2 is made ten times faster. What should happen to its waiting queue for the same burst?",
+        "options": [
+          "It should grow more",
+          "It should shrink because requests leave faster",
+          "It must stay at 100",
+          "It moves to the control centre's link"
+        ],
+        "answer": 1,
+        "explanation": "The faster bottleneck sends each request sooner, so arrivals no longer pile up on that link."
+      },
+      {
+        "id": "s2.3cb",
+        "slot": "s2.3c",
+        "kind": "simulation",
+        "experiment": "2.3",
+        "prompt": "Run experiment 2.3 with setup C (Modbus frames) and open the Network tab. What is the function code byte of the Modbus request (the Modbus/TCP layer, field Function code)?",
+        "options": [
+          "0x03",
+          "0x06",
+          "0x10"
+        ],
+        "answer": 0,
+        "explanation": "The decoder labels function code 3 as read holding registers. The response carries the same code as the request it answers.",
+        "setup_ref": {
+          "experiment": "2.3",
+          "setup": "C"
+        },
+        "derive": {
+          "kind": "frame_fact",
+          "protocol": "modbus",
+          "role": "Modbus request",
+          "layer": "Modbus/TCP",
+          "field": "Function code"
+        }
+      },
+      {
+        "id": "s2.3db",
+        "slot": "s2.3d",
+        "kind": "simulation",
+        "experiment": "2.3",
+        "prompt": "Run experiment 2.3 with setup D (IEC-104 frames) and open the Network tab. In the IEC-104 select command (frame 1), what is the Cause of transmission (the IEC 60870-5-104 layer, field Cause of transmission)?",
+        "options": [
+          "0x06",
+          "0x07",
+          "0x03"
+        ],
+        "answer": 0,
+        "explanation": "Cause 6 is activation: a command asking the device to act. The device answers with cause 7, activation confirmation, before the operator sends the execute.",
+        "setup_ref": {
+          "experiment": "2.3",
+          "setup": "D"
+        },
+        "derive": {
+          "kind": "frame_fact",
+          "protocol": "iec104",
+          "role": "IEC-104 select",
+          "layer": "IEC 60870-5-104",
+          "field": "Cause of transmission"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,433 @@
+Cyber-Physical Simulator Lab, version 2.2.2-student
+SOURCE CODE FOR THE DEBIAN PACKAGES IN THE ENGINE IMAGES
+
+The engine images (engine/quam-edu-2.2.1-arm64.tar.gz and -amd64.tar.gz) are built on
+Debian. This file names the source package and version behind every Debian package in
+them. Both processor types are built from the same source packages. The licence of each
+package is inside the images, under /usr/share/doc/<package>/copyright.
+
+HOW TO GET A SOURCE PACKAGE
+
+snapshot.debian.org keeps Debian source packages by name and version, at
+
+  https://snapshot.debian.org/package/<source package>/<source version>/
+
+In an address, the colon of a version such as 1:2.3 is written %3A. Open the address for
+the source package and download all the files listed for that version (the .dsc file and
+the archives it names). Section 2 gives the address for every source package.
+
+1. BINARY PACKAGES AND THEIR SOURCES
+
+  binary package | binary version | source package | source version | images
+
+  adduser | 3.152 | adduser | 3.152 | both
+  apt | 3.0.3 | apt | 3.0.3 | both
+  base-files | 13.8+deb13u7 | base-files | 13.8+deb13u7 | both
+  base-passwd | 3.6.7 | base-passwd | 3.6.7 | both
+  bash | 5.2.37-2+b10 | bash | 5.2.37-2 | both
+  bsdutils | 1:2.41.5-0+deb13u1 | util-linux | 2.41.5-0+deb13u1 | both
+  ca-certificates | 20250419 | ca-certificates | 20250419 | both
+  coreutils | 9.7-3 | coreutils | 9.7-3 | both
+  dash | 0.5.12-12 | dash | 0.5.12-12 | both
+  debconf | 1.5.91 | debconf | 1.5.91 | both
+  debian-archive-keyring | 2025.1 | debian-archive-keyring | 2025.1 | both
+  debianutils | 5.23.2 | debianutils | 5.23.2 | both
+  diffutils | 1:3.10-4 | diffutils | 1:3.10-4 | both
+  dpkg | 1.22.22 | dpkg | 1.22.22 | both
+  findutils | 4.10.0-3 | findutils | 4.10.0-3 | both
+  gcc-14-base | 14.2.0-19 | gcc-14 | 14.2.0-19 | both
+  grep | 3.11-4 | grep | 3.11-4 | amd64
+  grep | 3.11-4+b1 | grep | 3.11-4 | arm64
+  gzip | 1.13-1+deb13u1 | gzip | 1.13-1+deb13u1 | both
+  hostname | 3.25 | hostname | 3.25 | both
+  init-system-helpers | 1.69~deb13u1 | init-system-helpers | 1.69~deb13u1 | both
+  libacl1 | 2.3.2-2+b1 | acl | 2.3.2-2 | both
+  libapt-pkg7.0 | 3.0.3 | apt | 3.0.3 | both
+  libattr1 | 1:2.5.2-3 | attr | 1:2.5.2-3 | both
+  libaudit-common | 1:4.0.2-2+deb13u1 | audit | 1:4.0.2-2+deb13u1 | both
+  libaudit1 | 1:4.0.2-2+deb13u1 | audit | 1:4.0.2-2+deb13u1 | both
+  libblkid1 | 2.41.5-0+deb13u1 | util-linux | 2.41.5-0+deb13u1 | both
+  libbsd0 | 0.12.2-2 | libbsd | 0.12.2-2 | both
+  libbz2-1.0 | 1.0.8-6 | bzip2 | 1.0.8-6 | both
+  libc-bin | 2.41-12+deb13u4 | glibc | 2.41-12+deb13u4 | both
+  libc6 | 2.41-12+deb13u4 | glibc | 2.41-12+deb13u4 | both
+  libcap-ng0 | 0.8.5-4+b1 | libcap-ng | 0.8.5-4 | both
+  libcap2 | 1:2.75-10+deb13u1+b3 | libcap2 | 1:2.75-10+deb13u1 | both
+  libcrypt1 | 1:4.4.38-1 | libxcrypt | 1:4.4.38-1 | both
+  libdb5.3t64 | 5.3.28+dfsg2-9 | db5.3 | 5.3.28+dfsg2-9 | both
+  libdebconfclient0 | 0.280 | cdebconf | 0.280 | both
+  libffi8 | 3.4.8-2 | libffi | 3.4.8-2 | both
+  libgcc-s1 | 14.2.0-19 | gcc-14 | 14.2.0-19 | both
+  libgdbm6t64 | 1.24-2 | gdbm | 1.24-2 | both
+  libgmp10 | 2:6.3.0+dfsg-3 | gmp | 2:6.3.0+dfsg-3 | both
+  libhogweed6t64 | 3.10.1-1 | nettle | 3.10.1-1 | both
+  liblastlog2-2 | 2.41.5-0+deb13u1 | util-linux | 2.41.5-0+deb13u1 | both
+  liblz4-1 | 1.10.0-4 | lz4 | 1.10.0-4 | both
+  liblzma5 | 5.8.1-1+deb13u1 | xz-utils | 5.8.1-1+deb13u1 | both
+  libmd0 | 1.1.0-2+b1 | libmd | 1.1.0-2 | both
+  libmount1 | 2.41.5-0+deb13u1 | util-linux | 2.41.5-0+deb13u1 | both
+  libncursesw6 | 6.5+20250216-2 | ncurses | 6.5+20250216-2 | both
+  libnettle8t64 | 3.10.1-1 | nettle | 3.10.1-1 | both
+  libpam-modules | 1.7.0-5 | pam | 1.7.0-5 | both
+  libpam-modules-bin | 1.7.0-5 | pam | 1.7.0-5 | both
+  libpam-runtime | 1.7.0-5 | pam | 1.7.0-5 | both
+  libpam0g | 1.7.0-5 | pam | 1.7.0-5 | both
+  libpcre2-8-0 | 10.46-1~deb13u2 | pcre2 | 10.46-1~deb13u2 | both
+  libreadline8t64 | 8.2-6 | readline | 8.2-6 | both
+  libseccomp2 | 2.6.0-2 | libseccomp | 2.6.0-2 | both
+  libselinux1 | 3.8.1-1 | libselinux | 3.8.1-1 | both
+  libsemanage-common | 3.8.1-1 | libsemanage | 3.8.1-1 | both
+  libsemanage2 | 3.8.1-1 | libsemanage | 3.8.1-1 | both
+  libsepol2 | 3.8.1-1 | libsepol | 3.8.1-1 | both
+  libsmartcols1 | 2.41.5-0+deb13u1 | util-linux | 2.41.5-0+deb13u1 | both
+  libsqlite3-0 | 3.46.1-7+deb13u2 | sqlite3 | 3.46.1-7+deb13u2 | both
+  libssl3t64 | 3.5.7-1~deb13u2 | openssl | 3.5.7-1~deb13u2 | both
+  libstdc++6 | 14.2.0-19 | gcc-14 | 14.2.0-19 | both
+  libsystemd0 | 257.13-1~deb13u1 | systemd | 257.13-1~deb13u1 | both
+  libtinfo6 | 6.5+20250216-2 | ncurses | 6.5+20250216-2 | both
+  libudev1 | 257.13-1~deb13u1 | systemd | 257.13-1~deb13u1 | both
+  libuuid1 | 2.41.5-0+deb13u1 | util-linux | 2.41.5-0+deb13u1 | both
+  libxxhash0 | 0.8.3-2 | xxhash | 0.8.3-2 | both
+  libzstd1 | 1.5.7+dfsg-1 | libzstd | 1.5.7+dfsg-1 | both
+  login | 1:4.16.0-2+really2.41.5-0+deb13u1 | util-linux | 2.41.5-0+deb13u1 | both
+  login.defs | 1:4.17.4-2 | shadow | 1:4.17.4-2 | both
+  mawk | 1.3.4.20250131-1 | mawk | 1.3.4.20250131-1 | both
+  mount | 2.41.5-0+deb13u1 | util-linux | 2.41.5-0+deb13u1 | both
+  ncurses-base | 6.5+20250216-2 | ncurses | 6.5+20250216-2 | both
+  ncurses-bin | 6.5+20250216-2 | ncurses | 6.5+20250216-2 | both
+  netbase | 6.5 | netbase | 6.5 | both
+  openssl | 3.5.7-1~deb13u2 | openssl | 3.5.7-1~deb13u2 | both
+  openssl-provider-legacy | 3.5.7-1~deb13u2 | openssl | 3.5.7-1~deb13u2 | both
+  passwd | 1:4.17.4-2 | shadow | 1:4.17.4-2 | both
+  perl-base | 5.40.1-6+deb13u1 | perl | 5.40.1-6+deb13u1 | both
+  readline-common | 8.2-6 | readline | 8.2-6 | both
+  sed | 4.9-2+deb13u1 | sed | 4.9-2+deb13u1 | both
+  sqv | 1.3.0-3+b2 | rust-sequoia-sqv | 1.3.0-3 | both
+  sysvinit-utils | 3.14-4 | sysvinit | 3.14-4 | both
+  tar | 1.35+dfsg-3.1 | tar | 1.35+dfsg-3.1 | both
+  tzdata | 2026c-0+deb13u1 | tzdata | 2026c-0+deb13u1 | both
+  util-linux | 2.41.5-0+deb13u1 | util-linux | 2.41.5-0+deb13u1 | both
+  zlib1g | 1:1.3.dfsg+really1.3.1-1+b1 | zlib | 1:1.3.dfsg+really1.3.1-1 | both
+
+2. SOURCE PACKAGES AND ADDRESSES
+
+  acl 2.3.2-2
+    https://snapshot.debian.org/package/acl/2.3.2-2/
+  adduser 3.152
+    https://snapshot.debian.org/package/adduser/3.152/
+  apt 3.0.3
+    https://snapshot.debian.org/package/apt/3.0.3/
+  attr 1:2.5.2-3
+    https://snapshot.debian.org/package/attr/1%3A2.5.2-3/
+  audit 1:4.0.2-2+deb13u1
+    https://snapshot.debian.org/package/audit/1%3A4.0.2-2+deb13u1/
+  base-files 13.8+deb13u7
+    https://snapshot.debian.org/package/base-files/13.8+deb13u7/
+  base-passwd 3.6.7
+    https://snapshot.debian.org/package/base-passwd/3.6.7/
+  bash 5.2.37-2
+    https://snapshot.debian.org/package/bash/5.2.37-2/
+  bzip2 1.0.8-6
+    https://snapshot.debian.org/package/bzip2/1.0.8-6/
+  ca-certificates 20250419
+    https://snapshot.debian.org/package/ca-certificates/20250419/
+  cdebconf 0.280
+    https://snapshot.debian.org/package/cdebconf/0.280/
+  coreutils 9.7-3
+    https://snapshot.debian.org/package/coreutils/9.7-3/
+  dash 0.5.12-12
+    https://snapshot.debian.org/package/dash/0.5.12-12/
+  db5.3 5.3.28+dfsg2-9
+    https://snapshot.debian.org/package/db5.3/5.3.28+dfsg2-9/
+  debconf 1.5.91
+    https://snapshot.debian.org/package/debconf/1.5.91/
+  debian-archive-keyring 2025.1
+    https://snapshot.debian.org/package/debian-archive-keyring/2025.1/
+  debianutils 5.23.2
+    https://snapshot.debian.org/package/debianutils/5.23.2/
+  diffutils 1:3.10-4
+    https://snapshot.debian.org/package/diffutils/1%3A3.10-4/
+  dpkg 1.22.22
+    https://snapshot.debian.org/package/dpkg/1.22.22/
+  findutils 4.10.0-3
+    https://snapshot.debian.org/package/findutils/4.10.0-3/
+  gcc-14 14.2.0-19
+    https://snapshot.debian.org/package/gcc-14/14.2.0-19/
+  gdbm 1.24-2
+    https://snapshot.debian.org/package/gdbm/1.24-2/
+  glibc 2.41-12+deb13u4
+    https://snapshot.debian.org/package/glibc/2.41-12+deb13u4/
+  gmp 2:6.3.0+dfsg-3
+    https://snapshot.debian.org/package/gmp/2%3A6.3.0+dfsg-3/
+  grep 3.11-4
+    https://snapshot.debian.org/package/grep/3.11-4/
+  gzip 1.13-1+deb13u1
+    https://snapshot.debian.org/package/gzip/1.13-1+deb13u1/
+  hostname 3.25
+    https://snapshot.debian.org/package/hostname/3.25/
+  init-system-helpers 1.69~deb13u1
+    https://snapshot.debian.org/package/init-system-helpers/1.69~deb13u1/
+  libbsd 0.12.2-2
+    https://snapshot.debian.org/package/libbsd/0.12.2-2/
+  libcap-ng 0.8.5-4
+    https://snapshot.debian.org/package/libcap-ng/0.8.5-4/
+  libcap2 1:2.75-10+deb13u1
+    https://snapshot.debian.org/package/libcap2/1%3A2.75-10+deb13u1/
+  libffi 3.4.8-2
+    https://snapshot.debian.org/package/libffi/3.4.8-2/
+  libmd 1.1.0-2
+    https://snapshot.debian.org/package/libmd/1.1.0-2/
+  libseccomp 2.6.0-2
+    https://snapshot.debian.org/package/libseccomp/2.6.0-2/
+  libselinux 3.8.1-1
+    https://snapshot.debian.org/package/libselinux/3.8.1-1/
+  libsemanage 3.8.1-1
+    https://snapshot.debian.org/package/libsemanage/3.8.1-1/
+  libsepol 3.8.1-1
+    https://snapshot.debian.org/package/libsepol/3.8.1-1/
+  libxcrypt 1:4.4.38-1
+    https://snapshot.debian.org/package/libxcrypt/1%3A4.4.38-1/
+  libzstd 1.5.7+dfsg-1
+    https://snapshot.debian.org/package/libzstd/1.5.7+dfsg-1/
+  lz4 1.10.0-4
+    https://snapshot.debian.org/package/lz4/1.10.0-4/
+  mawk 1.3.4.20250131-1
+    https://snapshot.debian.org/package/mawk/1.3.4.20250131-1/
+  ncurses 6.5+20250216-2
+    https://snapshot.debian.org/package/ncurses/6.5+20250216-2/
+  netbase 6.5
+    https://snapshot.debian.org/package/netbase/6.5/
+  nettle 3.10.1-1
+    https://snapshot.debian.org/package/nettle/3.10.1-1/
+  openssl 3.5.7-1~deb13u2
+    https://snapshot.debian.org/package/openssl/3.5.7-1~deb13u2/
+  pam 1.7.0-5
+    https://snapshot.debian.org/package/pam/1.7.0-5/
+  pcre2 10.46-1~deb13u2
+    https://snapshot.debian.org/package/pcre2/10.46-1~deb13u2/
+  perl 5.40.1-6+deb13u1
+    https://snapshot.debian.org/package/perl/5.40.1-6+deb13u1/
+  readline 8.2-6
+    https://snapshot.debian.org/package/readline/8.2-6/
+  rust-aho-corasick 1.1.3-1
+    https://snapshot.debian.org/package/rust-aho-corasick/1.1.3-1/
+  rust-anstream 0.6.15-1
+    https://snapshot.debian.org/package/rust-anstream/0.6.15-1/
+  rust-anstyle 1.0.8-1
+    https://snapshot.debian.org/package/rust-anstyle/1.0.8-1/
+  rust-anstyle-parse 0.2.1-1
+    https://snapshot.debian.org/package/rust-anstyle-parse/0.2.1-1/
+  rust-anstyle-query 1.0.0-1
+    https://snapshot.debian.org/package/rust-anstyle-query/1.0.0-1/
+  rust-anyhow 1.0.95-1
+    https://snapshot.debian.org/package/rust-anyhow/1.0.95-1/
+  rust-argon2 0.5.3-1
+    https://snapshot.debian.org/package/rust-argon2/0.5.3-1/
+  rust-base64 0.22.1-1
+    https://snapshot.debian.org/package/rust-base64/0.22.1-1/
+  rust-base64ct 1.6.0-1
+    https://snapshot.debian.org/package/rust-base64ct/1.6.0-1/
+  rust-bitflags 2.8.0-1
+    https://snapshot.debian.org/package/rust-bitflags/2.8.0-1/
+  rust-blake2 0.10.6-3
+    https://snapshot.debian.org/package/rust-blake2/0.10.6-3/
+  rust-block-buffer 0.10.4-1
+    https://snapshot.debian.org/package/rust-block-buffer/0.10.4-1/
+  rust-buffered-reader 1.3.1-2
+    https://snapshot.debian.org/package/rust-buffered-reader/1.3.1-2/
+  rust-cfg-if 1.0.0-1
+    https://snapshot.debian.org/package/rust-cfg-if/1.0.0-1/
+  rust-chrono 0.4.39-2
+    https://snapshot.debian.org/package/rust-chrono/0.4.39-2/
+  rust-clap 4.5.23-1
+    https://snapshot.debian.org/package/rust-clap/4.5.23-1/
+  rust-clap-builder 4.5.23-1
+    https://snapshot.debian.org/package/rust-clap-builder/4.5.23-1/
+  rust-clap-lex 0.7.4-1
+    https://snapshot.debian.org/package/rust-clap-lex/0.7.4-1/
+  rust-colorchoice 1.0.0-1
+    https://snapshot.debian.org/package/rust-colorchoice/1.0.0-1/
+  rust-cpufeatures 0.2.16-1
+    https://snapshot.debian.org/package/rust-cpufeatures/0.2.16-1/
+  rust-crypto-common 0.1.6-1
+    https://snapshot.debian.org/package/rust-crypto-common/0.1.6-1/
+  rust-digest 0.10.7-2
+    https://snapshot.debian.org/package/rust-digest/0.10.7-2/
+  rust-dyn-clone 1.0.16-1
+    https://snapshot.debian.org/package/rust-dyn-clone/1.0.16-1/
+  rust-generic-array 0.14.7-1
+    https://snapshot.debian.org/package/rust-generic-array/0.14.7-1/
+  rust-getrandom 0.2.15-1
+    https://snapshot.debian.org/package/rust-getrandom/0.2.15-1/
+  rust-iana-time-zone 0.1.63-1
+    https://snapshot.debian.org/package/rust-iana-time-zone/0.1.63-1/
+  rust-idna 1.0.3-2
+    https://snapshot.debian.org/package/rust-idna/1.0.3-2/
+  rust-idna-adapter 1.1.0-1
+    https://snapshot.debian.org/package/rust-idna-adapter/1.1.0-1/
+  rust-idna-mapping 1.0.0-1
+    https://snapshot.debian.org/package/rust-idna-mapping/1.0.0-1/
+  rust-lalrpop-util 0.20.0-1
+    https://snapshot.debian.org/package/rust-lalrpop-util/0.20.0-1/
+  rust-lazy-static 1.5.0-1
+    https://snapshot.debian.org/package/rust-lazy-static/1.5.0-1/
+  rust-libc 0.2.169-1
+    https://snapshot.debian.org/package/rust-libc/0.2.169-1/
+  rust-linux-raw-sys 0.4.14-1
+    https://snapshot.debian.org/package/rust-linux-raw-sys/0.4.14-1/
+  rust-memchr 2.7.4-1
+    https://snapshot.debian.org/package/rust-memchr/2.7.4-1/
+  rust-memsec 0.7.0-1
+    https://snapshot.debian.org/package/rust-memsec/0.7.0-1/
+  rust-nettle 7.3.0-1
+    https://snapshot.debian.org/package/rust-nettle/7.3.0-1/
+  rust-nettle-sys 2.3.1-1
+    https://snapshot.debian.org/package/rust-nettle-sys/2.3.1-1/
+  rust-num-traits 0.2.19-2
+    https://snapshot.debian.org/package/rust-num-traits/0.2.19-2/
+  rust-password-hash 0.5.0-1
+    https://snapshot.debian.org/package/rust-password-hash/0.5.0-1/
+  rust-rand-core 0.6.4-2
+    https://snapshot.debian.org/package/rust-rand-core/0.6.4-2/
+  rust-regex 1.11.1-2
+    https://snapshot.debian.org/package/rust-regex/1.11.1-2/
+  rust-regex-automata 0.4.9-2
+    https://snapshot.debian.org/package/rust-regex-automata/0.4.9-2/
+  rust-regex-syntax 0.8.5-1
+    https://snapshot.debian.org/package/rust-regex-syntax/0.8.5-1/
+  rust-rustix 0.38.37-4
+    https://snapshot.debian.org/package/rust-rustix/0.38.37-4/
+  rust-sequoia-openpgp 2.0.0-2+deb13u1
+    https://snapshot.debian.org/package/rust-sequoia-openpgp/2.0.0-2+deb13u1/
+  rust-sequoia-policy-config 0.8.0-1
+    https://snapshot.debian.org/package/rust-sequoia-policy-config/0.8.0-1/
+  rust-sequoia-sqv 1.3.0-3
+    https://snapshot.debian.org/package/rust-sequoia-sqv/1.3.0-3/
+  rust-serde 1.0.217-1
+    https://snapshot.debian.org/package/rust-serde/1.0.217-1/
+  rust-sha1collisiondetection 0.3.2-1
+    https://snapshot.debian.org/package/rust-sha1collisiondetection/0.3.2-1/
+  rust-smallvec 1.13.2-1
+    https://snapshot.debian.org/package/rust-smallvec/1.13.2-1/
+  rust-strsim-0.10 0.10.0-4
+    https://snapshot.debian.org/package/rust-strsim-0.10/0.10.0-4/
+  rust-subtle 2.6.1-1
+    https://snapshot.debian.org/package/rust-subtle/2.6.1-1/
+  rust-terminal-size 0.4.1-2
+    https://snapshot.debian.org/package/rust-terminal-size/0.4.1-2/
+  rust-thiserror 2.0.11-1
+    https://snapshot.debian.org/package/rust-thiserror/2.0.11-1/
+  rust-thiserror-1 1.0.69-1
+    https://snapshot.debian.org/package/rust-thiserror-1/1.0.69-1/
+  rust-tinyvec 1.6.0-2
+    https://snapshot.debian.org/package/rust-tinyvec/1.6.0-2/
+  rust-tinyvec-macros 0.1.0-1
+    https://snapshot.debian.org/package/rust-tinyvec-macros/0.1.0-1/
+  rust-toml-0.5 0.5.11-4
+    https://snapshot.debian.org/package/rust-toml-0.5/0.5.11-4/
+  rust-typenum 1.17.0-3
+    https://snapshot.debian.org/package/rust-typenum/1.17.0-3/
+  rust-unicode-bidi 0.3.17-1
+    https://snapshot.debian.org/package/rust-unicode-bidi/0.3.17-1/
+  rust-unicode-joining-type 1.0.0-1
+    https://snapshot.debian.org/package/rust-unicode-joining-type/1.0.0-1/
+  rust-unicode-normalization 0.1.24-1
+    https://snapshot.debian.org/package/rust-unicode-normalization/0.1.24-1/
+  rust-utf8-iter 1.0.4-1
+    https://snapshot.debian.org/package/rust-utf8-iter/1.0.4-1/
+  rust-utf8parse 0.2.1-1
+    https://snapshot.debian.org/package/rust-utf8parse/0.2.1-1/
+  rust-xxhash-rust 0.8.15-1
+    https://snapshot.debian.org/package/rust-xxhash-rust/0.8.15-1/
+  rustc 1.85.0+dfsg3-1
+    https://snapshot.debian.org/package/rustc/1.85.0+dfsg3-1/
+  sed 4.9-2+deb13u1
+    https://snapshot.debian.org/package/sed/4.9-2+deb13u1/
+  shadow 1:4.17.4-2
+    https://snapshot.debian.org/package/shadow/1%3A4.17.4-2/
+  sqlite3 3.46.1-7+deb13u2
+    https://snapshot.debian.org/package/sqlite3/3.46.1-7+deb13u2/
+  systemd 257.13-1~deb13u1
+    https://snapshot.debian.org/package/systemd/257.13-1~deb13u1/
+  sysvinit 3.14-4
+    https://snapshot.debian.org/package/sysvinit/3.14-4/
+  tar 1.35+dfsg-3.1
+    https://snapshot.debian.org/package/tar/1.35+dfsg-3.1/
+  tzdata 2026c-0+deb13u1
+    https://snapshot.debian.org/package/tzdata/2026c-0+deb13u1/
+  util-linux 2.41.5-0+deb13u1
+    https://snapshot.debian.org/package/util-linux/2.41.5-0+deb13u1/
+  xxhash 0.8.3-2
+    https://snapshot.debian.org/package/xxhash/0.8.3-2/
+  xz-utils 5.8.1-1+deb13u1
+    https://snapshot.debian.org/package/xz-utils/5.8.1-1+deb13u1/
+  zlib 1:1.3.dfsg+really1.3.1-1
+    https://snapshot.debian.org/package/zlib/1%3A1.3.dfsg+really1.3.1-1/
+
+Source built into other binaries (the Debian "Built-Using" and "Static-Built-Using" fields):
+
+  rust-aho-corasick 1.1.3-1   used by sqv
+  rust-anstream 0.6.15-1   used by sqv
+  rust-anstyle 1.0.8-1   used by sqv
+  rust-anstyle-parse 0.2.1-1   used by sqv
+  rust-anstyle-query 1.0.0-1   used by sqv
+  rust-anyhow 1.0.95-1   used by sqv
+  rust-argon2 0.5.3-1   used by sqv
+  rust-base64 0.22.1-1   used by sqv
+  rust-base64ct 1.6.0-1   used by sqv
+  rust-bitflags 2.8.0-1   used by sqv
+  rust-blake2 0.10.6-3   used by sqv
+  rust-block-buffer 0.10.4-1   used by sqv
+  rust-buffered-reader 1.3.1-2   used by sqv
+  rust-cfg-if 1.0.0-1   used by sqv
+  rust-chrono 0.4.39-2   used by sqv
+  rust-clap 4.5.23-1   used by sqv
+  rust-clap-builder 4.5.23-1   used by sqv
+  rust-clap-lex 0.7.4-1   used by sqv
+  rust-colorchoice 1.0.0-1   used by sqv
+  rust-cpufeatures 0.2.16-1   used by sqv
+  rust-crypto-common 0.1.6-1   used by sqv
+  rust-digest 0.10.7-2   used by sqv
+  rust-dyn-clone 1.0.16-1   used by sqv
+  rust-generic-array 0.14.7-1   used by sqv
+  rust-getrandom 0.2.15-1   used by sqv
+  rust-iana-time-zone 0.1.63-1   used by sqv
+  rust-idna 1.0.3-2   used by sqv
+  rust-idna-adapter 1.1.0-1   used by sqv
+  rust-idna-mapping 1.0.0-1   used by sqv
+  rust-lalrpop-util 0.20.0-1   used by sqv
+  rust-lazy-static 1.5.0-1   used by sqv
+  rust-libc 0.2.169-1   used by sqv
+  rust-linux-raw-sys 0.4.14-1   used by sqv
+  rust-memchr 2.7.4-1   used by sqv
+  rust-memsec 0.7.0-1   used by sqv
+  rust-nettle 7.3.0-1   used by sqv
+  rust-nettle-sys 2.3.1-1   used by sqv
+  rust-num-traits 0.2.19-2   used by sqv
+  rust-password-hash 0.5.0-1   used by sqv
+  rust-rand-core 0.6.4-2   used by sqv
+  rust-regex 1.11.1-2   used by sqv
+  rust-regex-automata 0.4.9-2   used by sqv
+  rust-regex-syntax 0.8.5-1   used by sqv
+  rust-rustix 0.38.37-4   used by sqv
+  rust-sequoia-openpgp 2.0.0-2+deb13u1   used by sqv
+  rust-sequoia-policy-config 0.8.0-1   used by sqv
+  rust-serde 1.0.217-1   used by sqv
+  rust-sha1collisiondetection 0.3.2-1   used by sqv
+  rust-smallvec 1.13.2-1   used by sqv
+  rust-strsim-0.10 0.10.0-4   used by sqv
+  rust-subtle 2.6.1-1   used by sqv
+  rust-terminal-size 0.4.1-2   used by sqv
+  rust-thiserror 2.0.11-1   used by sqv
+  rust-thiserror-1 1.0.69-1   used by sqv
+  rust-tinyvec 1.6.0-2   used by sqv
+  rust-tinyvec-macros 0.1.0-1   used by sqv
+  rust-toml-0.5 0.5.11-4   used by sqv
+  rust-typenum 1.17.0-3   used by sqv
+  rust-unicode-bidi 0.3.17-1   used by sqv
+  rust-unicode-joining-type 1.0.0-1   used by sqv
+  rust-unicode-normalization 0.1.24-1   used by sqv
+  rust-utf8-iter 1.0.4-1   used by sqv
+  rust-utf8parse 0.2.1-1   used by sqv
+  rust-xxhash-rust 0.8.15-1   used by sqv
+  rustc 1.85.0+dfsg3-1   used by sqv

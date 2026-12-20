@@ -1,0 +1,727 @@
+{
+  "pack_schema": 3,
+  "lab": "lab3",
+  "title": "Quantum key establishment",
+  "content_version": "3.1.0",
+  "order": 3,
+  "background": {
+    "image": null,
+    "caption": "Figure slot: drop a PNG into content/assets and name it here."
+  },
+  "intro": "Quantum key distribution (QKD) lets two parties build a shared secret key whose safety rests on physics. Noise on the quantum channel, or an eavesdropper, shows up as errors. In this lab you measure how errors eat into the key and what that means for a microgrid control link that needs fresh authentication keys.",
+  "experiments": [
+    {
+      "id": "3.1",
+      "title": "Key rate versus noise",
+      "status": "ready",
+      "engine_experiment": "lab.qkd.qber_scan",
+      "lesson_id": "lab3",
+      "question": "How much secret key survives noise?",
+      "params": [
+        {
+          "name": "protocol",
+          "label": "Protocol",
+          "type": "choice",
+          "choices_from": "protocols",
+          "default": "bb84"
+        },
+        {
+          "name": "max_qber_pct",
+          "label": "Scan error rates up to",
+          "type": "number",
+          "min": 5,
+          "max": 25,
+          "step": 1,
+          "default": 14,
+          "unit": "%"
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "In this model, {protocol_upper} key runs out at about {zero_qber_pct:.1f}% error. The dashed line is the protocol's cited tolerable error rate, {cited_limit_pct:.1f}%. The two can differ: the curve is this model's calculated rate, the dashed line is a cited limit.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Up to 5 % error",
+            "setup": {
+              "params": {
+                "protocol": "bb84",
+                "max_qber_pct": 5
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Up to 25 % error",
+            "setup": {
+              "params": {
+                "protocol": "bb84",
+                "max_qber_pct": 25
+              },
+              "seed": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "3.2",
+      "title": "Comparing protocols",
+      "status": "ready",
+      "engine_experiment": "lab.qkd.compare_protocols",
+      "lesson_id": "lab3",
+      "question": "Which QKD protocols tolerate the most noise, and which give the most key?",
+      "params": [
+        {
+          "name": "qber_pct",
+          "label": "Error rate",
+          "type": "number",
+          "min": 0,
+          "max": 15,
+          "step": 1,
+          "decimals": 1,
+          "default": 3,
+          "unit": "%"
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": false
+      },
+      "summary": "At {qber_pct:.1f}% error, {best} gives the most key ({best_value:.3f} per sifted bit) and {worst} the least ({worst_value:.3f}). The table gives each protocol's published error limit, how many detected pulses it keeps, and its source.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "At 3 % error",
+            "setup": {
+              "params": {
+                "qber_pct": 3
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "At 12 % error",
+            "setup": {
+              "params": {
+                "qber_pct": 12
+              },
+              "seed": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "3.3",
+      "title": "Run a QKD protocol",
+      "status": "ready",
+      "engine_experiment": "lab.qkd.run_protocol",
+      "lesson_id": "lab3",
+      "question": "How do two parties turn single photons into a shared secret key?",
+      "params": [
+        {
+          "name": "protocol",
+          "label": "Protocol",
+          "type": "choice",
+          "choices_from": "protocols",
+          "default": "bb84"
+        },
+        {
+          "name": "n_pulses",
+          "label": "Pulses sent",
+          "type": "int",
+          "min": 100,
+          "max": 100000,
+          "step": 500,
+          "default": 20000
+        },
+        {
+          "name": "loss_pct",
+          "label": "Channel loss",
+          "type": "number",
+          "min": 0,
+          "max": 90,
+          "step": 5,
+          "decimals": 0,
+          "default": 0,
+          "unit": "%"
+        },
+        {
+          "name": "noise_pct",
+          "label": "Detector noise",
+          "type": "number",
+          "min": 0,
+          "max": 25,
+          "step": 1,
+          "decimals": 1,
+          "default": 0,
+          "unit": "%",
+          "ui_control": "slider",
+          "tick": 1
+        },
+        {
+          "name": "eve_pct",
+          "label": "Eavesdropper intercepts",
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "step": 10,
+          "decimals": 0,
+          "default": 0,
+          "unit": "%",
+          "ui_control": "slider",
+          "tick": 1
+        },
+        {
+          "name": "sample_pct",
+          "label": "Share disclosed to check errors",
+          "type": "number",
+          "min": 5,
+          "max": 50,
+          "step": 5,
+          "decimals": 0,
+          "default": 20,
+          "unit": "%"
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "{protocol_name}: {sent} pulses sent, {detected} detected, {sifted} kept after sifting ({sifting_yield_pct:.1f}% of detected; the research table lists {table_yield_pct:.1f}%). The public sample of {sample} bits had {errors} errors: {qber_obs_pct:.1f}% (upper bound {qber_ub_pct:.1f}%, cited limit {cited_limit_pct:.1f}%). Estimated secret key: {secret_bits} bits. Outcome: {status_text}. {special}",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "BB84, no eavesdropper",
+            "setup": {
+              "params": {
+                "protocol": "bb84",
+                "n_pulses": 20000,
+                "loss_pct": 0,
+                "noise_pct": 0,
+                "eve_pct": 0,
+                "sample_pct": 20
+              },
+              "seed": 0
+            }
+          },
+          {
+            "id": "B",
+            "label": "BB84, eavesdropper on every pulse",
+            "setup": {
+              "params": {
+                "protocol": "bb84",
+                "n_pulses": 20000,
+                "loss_pct": 0,
+                "noise_pct": 0,
+                "eve_pct": 100,
+                "sample_pct": 20
+              },
+              "seed": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "3.4",
+      "title": "An eavesdropper on the line",
+      "status": "ready",
+      "engine_experiment": "lab.qkd.eve_scan",
+      "lesson_id": "lab3",
+      "question": "How does an eavesdropper show up, and does it depend on the protocol?",
+      "params": [
+        {
+          "name": "protocol",
+          "label": "Protocol",
+          "type": "choice",
+          "choices_from": "protocols",
+          "default": "bb84"
+        },
+        {
+          "name": "n_pulses",
+          "label": "Pulses per point",
+          "type": "int",
+          "min": 500,
+          "max": 20000,
+          "step": 500,
+          "default": 8000
+        },
+        {
+          "name": "loss_pct",
+          "label": "Channel loss",
+          "type": "number",
+          "min": 0,
+          "max": 90,
+          "step": 5,
+          "decimals": 0,
+          "default": 0,
+          "unit": "%"
+        },
+        {
+          "name": "noise_pct",
+          "label": "Detector noise",
+          "type": "number",
+          "min": 0,
+          "max": 25,
+          "step": 1,
+          "decimals": 1,
+          "default": 1,
+          "unit": "%"
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "{protocol_name}: with no eavesdropper the error rate is {q_none:.1f}%; with every pulse intercepted it is {q_full:.1f}% (cited limit {cited_limit_pct:.1f}%). First aborted at: {first_abort}. {reading}",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "BB84 under attack",
+            "setup": {
+              "params": {
+                "protocol": "bb84",
+                "n_pulses": 8000,
+                "loss_pct": 0,
+                "noise_pct": 1
+              },
+              "seed": 0
+            }
+          },
+          {
+            "id": "B",
+            "label": "COW under attack",
+            "setup": {
+              "params": {
+                "protocol": "cow",
+                "n_pulses": 8000,
+                "loss_pct": 0,
+                "noise_pct": 1
+              },
+              "seed": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "3.5",
+      "title": "From key to authenticated command",
+      "status": "planned"
+    }
+  ],
+  "curriculum_id": "edu-lab-v1",
+  "quiz": {
+    "version": 2,
+    "pass_pct": 70,
+    "questions": [
+      {
+        "id": "t1",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "3.3",
+        "prompt": "What happens in the sifting step of BB84?",
+        "options": [
+          "Alice and Bob announce their bit values and keep the ones that match",
+          "Eve announces her bases so that they can remove her pulses",
+          "Alice and Bob announce which bases they used (not the bits) and keep the pulses where the bases agree",
+          "Bob sends the pulses back to Alice"
+        ],
+        "answer": 2,
+        "explanation": "They compare bases in public, never the bits, and keep only the pulses where both used the same basis. For mismatched bases Bob's result is random and is dropped."
+      },
+      {
+        "id": "s3.1",
+        "slot": "s3.1",
+        "kind": "simulation",
+        "experiment": "3.1",
+        "prompt": "Run experiment 3.1 with setup A (Up to 5 % error) and setup B (Up to 25 % error). Which scan ended with the lower secret key per sifted bit?",
+        "options": [
+          "Setup A (Up to 5 % error)",
+          "Setup B (Up to 25 % error)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "Noise eats into the key: some key is left at 5 % error, but by 25 % the secret key has run out. Engine result: Setup A: 0.381 key bits per sifted bit; setup B: 0.000 key bits per sifted bit.",
+        "setups": [
+          {
+            "experiment": "3.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "3.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "last_value",
+          "unit": "key bits per sifted bit",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t2",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "3.1",
+        "prompt": "What is the QBER?",
+        "options": [
+          "The fraction of compared sifted bits on which Alice and Bob disagree",
+          "The fraction of pulses lost on the way",
+          "The number of pulses sent per second",
+          "The fraction of the key that Eve knows exactly"
+        ],
+        "answer": 0,
+        "explanation": "The quantum bit error rate is the share of compared sifted bits on which the two parties disagree."
+      },
+      {
+        "id": "s3.2",
+        "slot": "s3.2",
+        "kind": "simulation",
+        "experiment": "3.2",
+        "prompt": "Run experiment 3.2 with setup A (At 3 % error) and setup B (At 12 % error). In which was the best protocol's secret key lower?",
+        "options": [
+          "Setup A (At 3 % error)",
+          "Setup B (At 12 % error)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "More noise costs key for every protocol, so even the best protocol gives much less key at 12 % error than at 3 %. Engine result: Setup A: 0.586 key bits per sifted bit; setup B: 0.022 key bits per sifted bit.",
+        "setups": [
+          {
+            "experiment": "3.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "3.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "best_value",
+          "unit": "key bits per sifted bit",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t3",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "3.4",
+        "prompt": "Why can an eavesdropper not simply copy each qubit, measure the copy and pass the original on?",
+        "options": [
+          "Copying is allowed but too slow",
+          "The copy would be encrypted",
+          "Alice's laser is too weak",
+          "No physical process can copy an unknown quantum state (the no-cloning theorem)"
+        ],
+        "answer": 3,
+        "explanation": "The no-cloning theorem forbids copying an unknown quantum state, so an eavesdropper has to measure the original and a wrong guess of the basis disturbs it."
+      },
+      {
+        "id": "s3.3",
+        "slot": "s3.3",
+        "kind": "simulation",
+        "experiment": "3.3",
+        "prompt": "Run experiment 3.3 with setup A (BB84, no eavesdropper) and setup B (BB84, eavesdropper on every pulse). Which showed the higher error rate in the public sample?",
+        "options": [
+          "Setup A (BB84, no eavesdropper)",
+          "Setup B (BB84, eavesdropper on every pulse)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "With no noise and no eavesdropper the sample shows no errors. An eavesdropper who intercepts every pulse guesses the wrong basis half the time and causes errors of about a quarter. Engine result: Setup A: 0.0 %; setup B: 24.4 %.",
+        "setups": [
+          {
+            "experiment": "3.3",
+            "setup": "A"
+          },
+          {
+            "experiment": "3.3",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "qber_obs_pct",
+          "unit": "%",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t4",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "3.3",
+        "prompt": "Alice and Bob use a public classical channel for sifting and the error check. What must be true of it?",
+        "options": [
+          "Eve may read the messages but must not be able to alter them",
+          "Eve must not be able to read the messages",
+          "It must be a quantum channel",
+          "It must be faster than the quantum channel"
+        ],
+        "answer": 0,
+        "explanation": "Eve may read everything on it, but if she could alter it she could pretend to be Alice or Bob, so the channel must be authenticated."
+      },
+      {
+        "id": "s3.4",
+        "slot": "s3.4",
+        "kind": "simulation",
+        "experiment": "3.4",
+        "prompt": "Run experiment 3.4 with setup A (BB84 under attack) and setup B (COW under attack). Which showed the higher error rate with every pulse intercepted?",
+        "options": [
+          "Setup A (BB84 under attack)",
+          "Setup B (COW under attack)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "BB84 shows the attack as about 25 % errors. COW carries its bits in arrival times, so its error rate stays low and it relies on its coherence check to catch an eavesdropper. Engine result: Setup A: 26.0 %; setup B: 1.4 %.",
+        "setups": [
+          {
+            "experiment": "3.4",
+            "setup": "A"
+          },
+          {
+            "experiment": "3.4",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "q_full",
+          "unit": "%",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t5",
+        "slot": "t5",
+        "kind": "theory",
+        "experiment": "3.4",
+        "prompt": "Eve intercepts only half of the pulses instead of all of them. How does the error rate she causes compare with intercepting all pulses?",
+        "options": [
+          "The same",
+          "Twice as large",
+          "Zero, because partial interception cannot be seen",
+          "Half as large"
+        ],
+        "answer": 3,
+        "explanation": "If she intercepts only a fraction of the pulses, the error rate is that fraction of the full-interception value, which is why experiment 3.4 shows a straight line."
+      },
+      {
+        "id": "t1b",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "3.3",
+        "prompt": "Bob detects 2,000 pulses. Alice and Bob each picked one of two bases at random, with equal chance. About how many bits are kept after sifting?",
+        "options": [
+          "500",
+          "1,000",
+          "1,500",
+          "2,000"
+        ],
+        "answer": 1,
+        "explanation": "Two independent, equally likely basis choices agree about half the time, so about 1,000 of 2,000 detected pulses are kept."
+      },
+      {
+        "id": "s3.1b",
+        "slot": "s3.1",
+        "kind": "simulation",
+        "experiment": "3.1",
+        "prompt": "Run experiment 3.1 with setups A and B. Which reported a higher BB84 error rate where this model's secret-key curve reaches zero?",
+        "options": [
+          "Setup A (Up to 5 % error)",
+          "Setup B (Up to 25 % error)",
+          "About the same (within rounding)"
+        ],
+        "answer": 2,
+        "explanation": "The scan range changes, but the BB84 model's zero-key threshold does not. Engine result: Setup A: 9.8 %; setup B: 9.8 %.",
+        "setups": [
+          {
+            "experiment": "3.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "3.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "zero_qber_pct",
+          "unit": "%",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t2b",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "3.1",
+        "prompt": "Alice and Bob disclose 200 sifted bits and disagree on 10. What QBER does that sample show?",
+        "options": [
+          "0.5 %",
+          "5 %",
+          "10 %",
+          "20 %"
+        ],
+        "answer": 1,
+        "explanation": "QBER is disagreements divided by compared sifted bits: 10 divided by 200 is 5 %."
+      },
+      {
+        "id": "s3.2b",
+        "slot": "s3.2",
+        "kind": "simulation",
+        "experiment": "3.2",
+        "prompt": "Run experiment 3.2 with setups A and B. In which was the lowest protocol key rate higher?",
+        "options": [
+          "Setup A (At 3 % error)",
+          "Setup B (At 12 % error)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "At 3 % error, even the least productive protocol still has a positive rate in this model. Engine result: Setup A: 0.213 key bits per sifted bit; setup B: 0.000 key bits per sifted bit.",
+        "setups": [
+          {
+            "experiment": "3.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "3.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "worst_value",
+          "unit": "key bits per sifted bit",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t3b",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "3.4",
+        "prompt": "Eve measures an unknown BB84 pulse in the wrong basis before resending it. Why might Bob detect the attack?",
+        "options": [
+          "Her measurement can disturb the state and cause bit errors",
+          "Her copy is automatically encrypted",
+          "The pulse becomes too slow for the detector",
+          "Bob can read Eve's chosen basis from the pulse"
+        ],
+        "answer": 0,
+        "explanation": "Eve cannot keep an untouched copy of an unknown state. A wrong-basis measurement can disturb the pulse and add errors to Bob's sample."
+      },
+      {
+        "id": "s3.3b",
+        "slot": "s3.3",
+        "kind": "simulation",
+        "experiment": "3.3",
+        "prompt": "Run experiment 3.3 with setups A and B. Which estimated more secret key bits?",
+        "options": [
+          "Setup A (BB84, no eavesdropper)",
+          "Setup B (BB84, eavesdropper on every pulse)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "The no-attack run can estimate a key; full interception pushes the error check beyond its limit. Engine result: Setup A: 5024 bits; setup B: 0 bits.",
+        "setups": [
+          {
+            "experiment": "3.3",
+            "setup": "A"
+          },
+          {
+            "experiment": "3.3",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "secret_bits",
+          "unit": "bits",
+          "direction": "higher",
+          "abs_tol": 0,
+          "rel_tol": 0
+        }
+      },
+      {
+        "id": "t4b",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "3.3",
+        "prompt": "Eve can alter the public basis announcements during BB84 sifting. What failure can this allow?",
+        "options": [
+          "She can impersonate a participant on the classical channel",
+          "She can make every lost photon reappear",
+          "She can remove all detector noise",
+          "She can copy every unknown qubit"
+        ],
+        "answer": 0,
+        "explanation": "Without authentication, Eve can pretend to be Alice or Bob in the public exchange and interfere with key agreement."
+      },
+      {
+        "id": "s3.4b",
+        "slot": "s3.4",
+        "kind": "theory",
+        "experiment": "3.4",
+        "prompt": "In experiment 3.4 with COW under attack, the error rate barely moves even when every pulse is intercepted. What reveals the eavesdropper instead?",
+        "options": [
+          "The coherence-loss curve: the phase check between neighbouring pulses fails more often",
+          "The sifting step keeps fewer bits",
+          "The detector counts rise sharply",
+          "Nothing: COW cannot detect this attack"
+        ],
+        "answer": 0,
+        "explanation": "COW's key bits stay correct under this attack, so the error rate hardly changes. The monitoring line checks the phase between neighbouring pulses, and that coherence breaks when Eve measures and resends, so the coherence-loss curve rises."
+      },
+      {
+        "id": "t5b",
+        "slot": "t5",
+        "kind": "theory",
+        "experiment": "3.4",
+        "prompt": "In BB84, Eve intercepts one quarter of the pulses. Ignoring detector noise, about what error rate does her attack add to sifted bits?",
+        "options": [
+          "0 %",
+          "6.25 %",
+          "12.5 %",
+          "25 %"
+        ],
+        "answer": 1,
+        "explanation": "Full interception adds about 25 % errors; intercepting one quarter adds one quarter of that, or about 6.25 %."
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+ "pdf": "lab1.pdf",
+ "sha256": "205f5a533560a43d54bda7bec78dafa73a32099475663c3a4d347bfd3798e91c",
+ "pages": 14,
+ "width_px": 1600,
+ "slides": [
+  {
+   "page": 1,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                 BACKGROUND LECTURE\n\n\n\n\n01 A microgrid is a coordinated system\n1.    A microgrid combines local generation and electrical loads within a controllable boundary.\n      It may operate connected to a larger grid or as an island.\n2.    In an island, local resources must cover demand and maintain frequency. A control\n      command can therefore change a physical outcome.\n3.    Before this lab: distinguish kW from kWh, explain a deficit, and predict how lost generation\n      or delayed control affects service.\n\n\n\n\nQuestion: what must change when the grid connection disappears?\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                           1 / 14"
+  },
+  {
+   "page": 2,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                                    FOUNDATION\n\n\n\n\n02 Power is a rate; energy is an amount\nSame area: 200 kWh. Different power and duration.\n            Source A                                                   Source B\n                                                                       200 kW\n\n            100 kW\n\n\n\n            2 hours                                                    1 hour\nTheir peak power capabilities differ. Capacity describes an instantaneous capability; daily yield describes\naccumulated production.\n\nEqual energy does not mean equal ability to meet demand.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                                          2 / 14"
+  },
+  {
+   "page": 3,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                        EXPERIMENT 1.1\n\n\n\n\n03 Solar output follows sunlight\n1.    Sun position gives a smooth daily envelope. Cloud cover changes the irradiance within that\n      envelope.\n2.    Capacity scales the available output. Weather changes the fraction of that capacity actually\n      produced.\n3.    The current model uses an equinox day. Latitude changes its solar envelope, but the lab does\n      not simulate seasonal day-length changes.\n\n\n\n\n1.1: separate the effect of capacity from the effect of clouds.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                              3 / 14"
+  },
+  {
+   "page": 4,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                        EXPERIMENT 1.2\n\n\n\n\n04 Wind speed and power are not linear\n1.    Below cut-in speed, the turbine produces no power. In the operating region, power rises\n      strongly with wind speed.\n2.    At rated speed, output reaches the rated plateau. Above cut-out speed, the turbine stops for\n      protection.\n3.    This model uses cut-in 3 m/s, rated 12 m/s and cut-out 25 m/s. Its wind fluctuations have\n      temporal correlation.\n\n\n\n\n1.2: a gust can cross a threshold, not just increase an average.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                              4 / 14"
+  },
+  {
+   "page": 5,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                        EXPERIMENT 1.3\n\n\n\n\n05 Dispatchable and variable supply\n1.    Solar and wind output vary with environmental conditions. Dispatchable generation can be\n      scheduled within its operating limits.\n2.    The lab represents the SMR contribution as flat output. It does not simulate reactor\n      dynamics, ramp limits or maintenance.\n3.    Adding dispatchable supply can reduce deficits, but evaluating cost, emissions or real plant\n      feasibility needs additional models.\n\n\n\n\nA flat teaching profile is an assumption to state, not a plant guarantee.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                              5 / 14"
+  },
+  {
+   "page": 6,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                        EXPERIMENT 1.3\n\n\n\n\n06 Balance must hold over time\n1.    Net balance = total generation - demand. A positive value is surplus; a negative value is\n      deficit.\n2.    A day can have enough total energy and still contain periods when demand exceeds supply.\n3.    Without storage or another balancing resource, a midday surplus cannot automatically serve\n      an evening deficit.\n\n\n\n\n1.3: inspect when deficits happen, not only the daily totals.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                              6 / 14"
+  },
+  {
+   "page": 7,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                   BACKGROUND LECTURE\n\n\n\n\n07 Worked example: enough energy, wrong timing\n  Illustrative period                                    Supply        Demand   Balance\n\n  A: 1 hour                                              150 kW        100 kW   +50 kW\n\n  B: 1 hour                                              50 kW         100 kW   -50 kW\n\nSupply = 200 kWh; demand = 200 kWh. Yet period B has a 50 kWh deficit and period A has a 50 kWh\nsurplus.\n\n\n\n\nDaily equality does not remove the 50 kWh time-specific deficit.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                             7 / 14"
+  },
+  {
+   "page": 8,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                         EXPERIMENT 1.4\n\n\n\n\n08 Frequency reveals a power imbalance\n1.    In the simplified island model, a sudden loss of generation causes frequency to fall until\n      balancing actions change the mismatch.\n2.    Inertia slows the initial frequency change. Primary response and load shedding can reduce\n      the continuing imbalance.\n3.    The nadir is the lowest frequency. Rate of change and time below limits describe different\n      aspects of the disturbance.\n\n\n\n\n1.4: energy balance and frequency stability answer different questions.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                               8 / 14"
+  },
+  {
+   "page": 9,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                         EXPERIMENT 1.4\n\n\n\n\n09 Operating point changes the disturbance\n1.    The same lost generation can have different effects at different times because generation\n      mix, demand and available response differ.\n2.    Record the fault size and time, initial frequency, nadir, recovery and any protection events.\n3.    Keep all other controls and the seed fixed for a paired comparison. Then vary one parameter\n      deliberately.\n\n\n\n\nCompare the state before the fault, not just the size of the fault.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                               9 / 14"
+  },
+  {
+   "page": 10,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                       MODEL LIMITS\n\n\n\n\n10 Protection changes the system you are observing\n1.    Under-frequency load shedding disconnects demand to reduce stress. Generator\n      ride-through and trip rules can also change available supply.\n2.    Once a threshold is crossed, a small parameter change may produce a large change in the\n      trace.\n3.    A non-monotonic result may reflect protection logic, random variation or a model artifact.\n      Inspect event timing before making a physical claim.\n\n\n\n\nA recovered frequency may come at the cost of disconnected load.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                          10 / 14"
+  },
+  {
+   "page": 11,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                       EXPERIMENT 1.5\n\n\n\n\n11 Control has a deadline\n1.    Telemetry reports system state; control messages request actions. Delivery after the action\n      deadline can be as unhelpful as a drop.\n2.    Congestion, delay and priority choices affect coordination between microgrids.\n3.    A local fallback controller may keep serving load while coordinated control is lost. Energy\n      served alone can hide that loss.\n\n\n\n\n1.5: inspect on-time control and fallback as well as served energy.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                            11 / 14"
+  },
+  {
+   "page": 12,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                     BEFORE YOU RUN\n\n\n\n\n12 Your experimental method\n1.    Predict: state the mechanism and expected direction before running.\n2.    Compare: hold the seed and unrelated parameters fixed; use the A/B result views to identify\n      evidence.\n3.    Explain: connect the changed input to the trace, cite the measured quantity and mention one\n      assumption that limits your conclusion.\n\n\n\n\nAn explanation should say why the result occurred, not just which bar is taller.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                          12 / 14"
+  },
+  {
+   "page": 13,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                          DISCUSS\n\n\n\n\n13 Readiness check\n1.    A source supplies 80 kW for 15 minutes. How much energy is that?\n2.    Can a microgrid have a daily surplus and still shed load? Explain one mechanism.\n3.    After congestion, energy served remains high but fallback rises. What capability may have\n      been lost?\n\n\n\n\nWrite a reasoned prediction for the first experiment.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                         13 / 14"
+  },
+  {
+   "page": 14,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 1                                                         REFERENCES\n\n\n\n\n14 Scope and reading\n1.    Current scope: analytic daily profiles, a lumped island-frequency model, and a separate\n      coordinated-control communications model.\n2.    Not included: battery dispatch in 1.3, full AC power flow, electromagnetic transients,\n      realistic reactor dynamics or protection certification.\n3.    Read the supplied docs/04-lab1-microgrid-basics.md and\n      docs/09-models-limits-and-findings.md. Research background: Wang, O’Neill & Kamath\n      (2014), arXiv:1410.0054.\n\n\n\nUse the lab to explain mechanisms and test hypotheses within its assumptions.\n\nMicrogrid basics | Background before experimentation | Release 2.2.0                            14 / 14"
+  }
+ ]
+}

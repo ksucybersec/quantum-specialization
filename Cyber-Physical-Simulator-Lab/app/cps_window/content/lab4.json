@@ -1,0 +1,1457 @@
+{
+  "pack_schema": 3,
+  "lab": "lab4",
+  "title": "Attacks and defenses",
+  "content_version": "3.1.0",
+  "order": 4,
+  "background": {
+    "image": null,
+    "caption": ""
+  },
+  "intro": "An attacker who can send a believable command can do real harm to a microgrid. This lab runs simulated attacks and defenses, and always measures both sides: what the defense blocks, and what it wrongly blocks. You will see that proving who sent a command is not the same as proving the command is safe, and that flooding a link is a different problem from forging a message. Everything here is simulated; nothing touches a real device. Experiments 4.6 and 4.7 ask a different question: can a message be sent so that nobody learns who sent it? Experiment 4.6 runs a four-stage quantum anonymous notification protocol on a small group. It is a model: quantum secret sharing is modelled by its outcome (the angle shares sum to 0 mod 2 pi) instead of running the sharing protocol, the entangled (GHZ) states are distributed perfectly, and each bit travels by receiver-only relay through the creator of its state. Experiment 4.7 measures how well an observer can guess the sender from the traffic, and how much cover traffic helps. Its traffic model is abstract: it counts messages as they are sent and ignores routing, loss and congestion.",
+  "experiments": [
+    {
+      "id": "4.1",
+      "title": "A forged command, with and without authentication",
+      "status": "ready",
+      "engine_experiment": "lab.sec.forged_command",
+      "lesson_id": "lab4",
+      "question": "Can a signature stop a forged command?",
+      "params": [
+        {
+          "name": "insider",
+          "label": "Insider",
+          "type": "choice",
+          "choices": [
+            "legacy",
+            "campaign"
+          ],
+          "default": "legacy"
+        },
+        {
+          "name": "defense",
+          "label": "Defense",
+          "type": "choice",
+          "choices": [
+            "classical",
+            "qds"
+          ],
+          "default": "qds"
+        },
+        {
+          "name": "topology",
+          "label": "Network",
+          "type": "choice",
+          "choices": [
+            "star",
+            "ring",
+            "partial_mesh",
+            "hierarchy",
+            "meshed_backbone"
+          ],
+          "default": "star",
+          "choice_labels": {
+            "star": "Star",
+            "ring": "Ring",
+            "partial_mesh": "Partial mesh",
+            "hierarchy": "Hierarchical",
+            "meshed_backbone": "Meshed backbone"
+          },
+          "help": "Network layout only; this model still uses logical links. The picture changes; the results do not."
+        },
+        {
+          "name": "traffic_set",
+          "label": "Devices",
+          "type": "choice",
+          "choices": [
+            "common_endpoints",
+            "expanded_hierarchy"
+          ],
+          "default": "common_endpoints",
+          "choice_labels": {
+            "common_endpoints": "Smaller network",
+            "expanded_hierarchy": "Larger network"
+          },
+          "help": "The Larger network is available in the Hierarchical and Meshed backbone networks."
+        },
+        {
+          "name": "attacker_site",
+          "label": "Attacker on",
+          "type": "choice",
+          "choices": [
+            "switch",
+            "control:switch",
+            "switch:rtu",
+            "switch:relay",
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "control:s1",
+            "rtu:s3",
+            "relay:s4",
+            "s1:s2",
+            "s2:s3",
+            "s3:s4",
+            "s4:s1",
+            "rtu:s4",
+            "relay:s3",
+            "s1:s3",
+            "s2:s4",
+            "core",
+            "control:core",
+            "core:gw1",
+            "core:gw2",
+            "gw1:rtu",
+            "gw1:rtu2",
+            "gw2:relay",
+            "gw2:relay2",
+            "s5",
+            "s6",
+            "control:s2",
+            "s3:s5",
+            "s4:s5",
+            "s4:s6",
+            "s5:s6",
+            "s5:rtu",
+            "s5:rtu2",
+            "s6:relay",
+            "s6:relay2"
+          ],
+          "default": "switch",
+          "choice_labels": {
+            "switch": "Switch",
+            "control:switch": "Cable: Control centre to Switch",
+            "switch:rtu": "Cable: Switch to RTU",
+            "switch:relay": "Cable: Switch to Protection relay",
+            "s1": "Switch 1",
+            "s2": "Switch 2",
+            "s3": "Switch 3",
+            "s4": "Switch 4",
+            "control:s1": "Cable: Control centre to Switch 1",
+            "rtu:s3": "Cable: RTU to Switch 3",
+            "relay:s4": "Cable: Protection relay to Switch 4",
+            "s1:s2": "Cable: Switch 1 to Switch 2",
+            "s2:s3": "Cable: Switch 2 to Switch 3",
+            "s3:s4": "Cable: Switch 3 to Switch 4",
+            "s4:s1": "Cable: Switch 4 to Switch 1",
+            "rtu:s4": "Cable: RTU to Switch 4",
+            "relay:s3": "Cable: Protection relay to Switch 3",
+            "s1:s3": "Cable: Switch 1 to Switch 3",
+            "s2:s4": "Cable: Switch 2 to Switch 4",
+            "core": "Core switch",
+            "control:core": "Cable: Control centre to Core switch",
+            "core:gw1": "Cable: Core switch to Gateway 1",
+            "core:gw2": "Cable: Core switch to Gateway 2",
+            "gw1:rtu": "Cable: Gateway 1 to RTU",
+            "gw1:rtu2": "Cable: Gateway 1 to RTU 2",
+            "gw2:relay": "Cable: Gateway 2 to Protection relay",
+            "gw2:relay2": "Cable: Gateway 2 to Protection relay 2",
+            "s5": "Switch 5",
+            "s6": "Switch 6",
+            "control:s2": "Cable: Control centre to Switch 2",
+            "s3:s5": "Cable: Switch 3 to Switch 5",
+            "s4:s5": "Cable: Switch 4 to Switch 5",
+            "s4:s6": "Cable: Switch 4 to Switch 6",
+            "s5:s6": "Cable: Switch 5 to Switch 6",
+            "s5:rtu": "Cable: Switch 5 to RTU",
+            "s5:rtu2": "Cable: Switch 5 to RTU 2",
+            "s6:relay": "Cable: Switch 6 to Protection relay",
+            "s6:relay2": "Cable: Switch 6 to Protection relay 2"
+          },
+          "help": "Network layout only; this model still uses logical links. The marker shows a chosen switch or cable on the picture; it does not change the results."
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "{insider} insider, {defense_label}: energy not served is {eens_healthy:.2f} kWh when healthy, {eens_attacked:.2f} when attacked with no defense, and {eens_defended:.2f} when attacked with the defense. The defense admitted {real_admitted}% of real commands and {forged_admitted}% of forged ones (with no defense: {forged_none}%). Harm stopped: {harm_stopped}. {reading}",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Legacy insider, QDS",
+            "setup": {
+              "params": {
+                "insider": "legacy",
+                "defense": "qds",
+                "topology": "star",
+                "traffic_set": "common_endpoints",
+                "attacker_site": "switch"
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Credentialed insider, QDS",
+            "setup": {
+              "params": {
+                "insider": "campaign",
+                "defense": "qds",
+                "topology": "star",
+                "traffic_set": "common_endpoints",
+                "attacker_site": "switch"
+              },
+              "seed": 7
+            }
+          }
+        ]
+      },
+      "requires_window_features": [
+        "security_visual_v1"
+      ]
+    },
+    {
+      "id": "4.2",
+      "title": "When the insider holds the keys",
+      "status": "ready",
+      "engine_experiment": "lab.sec.authorization",
+      "lesson_id": "lab4",
+      "question": "What stops an attacker who has valid credentials?",
+      "params": [
+        {
+          "name": "insider",
+          "label": "Insider",
+          "type": "choice",
+          "choices": [
+            "legacy",
+            "campaign"
+          ],
+          "default": "campaign"
+        },
+        {
+          "name": "approvals_needed",
+          "label": "Approvals needed (of 3)",
+          "type": "int",
+          "min": 2,
+          "max": 3,
+          "step": 1,
+          "default": 2
+        },
+        {
+          "name": "threshold_pct",
+          "label": "Sheds above this need approval",
+          "type": "number",
+          "min": 1,
+          "max": 50,
+          "step": 1,
+          "decimals": 0,
+          "default": 5,
+          "unit": "%"
+        },
+        {
+          "name": "topology",
+          "label": "Network",
+          "type": "choice",
+          "choices": [
+            "star",
+            "ring",
+            "partial_mesh",
+            "hierarchy",
+            "meshed_backbone"
+          ],
+          "default": "star",
+          "choice_labels": {
+            "star": "Star",
+            "ring": "Ring",
+            "partial_mesh": "Partial mesh",
+            "hierarchy": "Hierarchical",
+            "meshed_backbone": "Meshed backbone"
+          },
+          "help": "Network layout only; this model still uses logical links. The picture changes; the results do not."
+        },
+        {
+          "name": "traffic_set",
+          "label": "Devices",
+          "type": "choice",
+          "choices": [
+            "common_endpoints",
+            "expanded_hierarchy"
+          ],
+          "default": "common_endpoints",
+          "choice_labels": {
+            "common_endpoints": "Smaller network",
+            "expanded_hierarchy": "Larger network"
+          },
+          "help": "The Larger network is available in the Hierarchical and Meshed backbone networks."
+        },
+        {
+          "name": "attacker_site",
+          "label": "Attacker on",
+          "type": "choice",
+          "choices": [
+            "switch",
+            "control:switch",
+            "switch:rtu",
+            "switch:relay",
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "control:s1",
+            "rtu:s3",
+            "relay:s4",
+            "s1:s2",
+            "s2:s3",
+            "s3:s4",
+            "s4:s1",
+            "rtu:s4",
+            "relay:s3",
+            "s1:s3",
+            "s2:s4",
+            "core",
+            "control:core",
+            "core:gw1",
+            "core:gw2",
+            "gw1:rtu",
+            "gw1:rtu2",
+            "gw2:relay",
+            "gw2:relay2",
+            "s5",
+            "s6",
+            "control:s2",
+            "s3:s5",
+            "s4:s5",
+            "s4:s6",
+            "s5:s6",
+            "s5:rtu",
+            "s5:rtu2",
+            "s6:relay",
+            "s6:relay2"
+          ],
+          "default": "switch",
+          "choice_labels": {
+            "switch": "Switch",
+            "control:switch": "Cable: Control centre to Switch",
+            "switch:rtu": "Cable: Switch to RTU",
+            "switch:relay": "Cable: Switch to Protection relay",
+            "s1": "Switch 1",
+            "s2": "Switch 2",
+            "s3": "Switch 3",
+            "s4": "Switch 4",
+            "control:s1": "Cable: Control centre to Switch 1",
+            "rtu:s3": "Cable: RTU to Switch 3",
+            "relay:s4": "Cable: Protection relay to Switch 4",
+            "s1:s2": "Cable: Switch 1 to Switch 2",
+            "s2:s3": "Cable: Switch 2 to Switch 3",
+            "s3:s4": "Cable: Switch 3 to Switch 4",
+            "s4:s1": "Cable: Switch 4 to Switch 1",
+            "rtu:s4": "Cable: RTU to Switch 4",
+            "relay:s3": "Cable: Protection relay to Switch 3",
+            "s1:s3": "Cable: Switch 1 to Switch 3",
+            "s2:s4": "Cable: Switch 2 to Switch 4",
+            "core": "Core switch",
+            "control:core": "Cable: Control centre to Core switch",
+            "core:gw1": "Cable: Core switch to Gateway 1",
+            "core:gw2": "Cable: Core switch to Gateway 2",
+            "gw1:rtu": "Cable: Gateway 1 to RTU",
+            "gw1:rtu2": "Cable: Gateway 1 to RTU 2",
+            "gw2:relay": "Cable: Gateway 2 to Protection relay",
+            "gw2:relay2": "Cable: Gateway 2 to Protection relay 2",
+            "s5": "Switch 5",
+            "s6": "Switch 6",
+            "control:s2": "Cable: Control centre to Switch 2",
+            "s3:s5": "Cable: Switch 3 to Switch 5",
+            "s4:s5": "Cable: Switch 4 to Switch 5",
+            "s4:s6": "Cable: Switch 4 to Switch 6",
+            "s5:s6": "Cable: Switch 5 to Switch 6",
+            "s5:rtu": "Cable: Switch 5 to RTU",
+            "s5:rtu2": "Cable: Switch 5 to RTU 2",
+            "s6:relay": "Cable: Switch 6 to Protection relay",
+            "s6:relay2": "Cable: Switch 6 to Protection relay 2"
+          },
+          "help": "Network layout only; this model still uses logical links. The marker shows a chosen switch or cable on the picture; it does not change the results."
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "{insider} insider. Energy not served: no defense {eens_none:.2f}, QDS {eens_qds:.2f}, QDS + {k}-of-3 approval {eens_qss:.2f}, QDS + Byzantine agreement {eens_qba:.2f} kWh (healthy reference {eens_healthy:.2f}). Harm stopped by: {stopped}. Approval-based defenses act on the shed itself, so the message check still lets forgeries through while the harm is blocked.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Two approvals",
+            "setup": {
+              "params": {
+                "insider": "campaign",
+                "approvals_needed": 2,
+                "threshold_pct": 5,
+                "topology": "star",
+                "traffic_set": "common_endpoints",
+                "attacker_site": "switch"
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Three approvals",
+            "setup": {
+              "params": {
+                "insider": "campaign",
+                "approvals_needed": 3,
+                "threshold_pct": 5,
+                "topology": "star",
+                "traffic_set": "common_endpoints",
+                "attacker_site": "switch"
+              },
+              "seed": 7
+            }
+          }
+        ]
+      },
+      "requires_window_features": [
+        "security_visual_v1"
+      ]
+    },
+    {
+      "id": "4.3",
+      "title": "Flooding the control network",
+      "status": "ready",
+      "engine_experiment": "lab.sec.flood",
+      "lesson_id": "lab4",
+      "question": "Can an attacker harm the grid without forging anything?",
+      "params": [
+        {
+          "name": "intensity",
+          "label": "Flood strength (messages per tick)",
+          "type": "int",
+          "min": 10,
+          "max": 400,
+          "step": 10,
+          "default": 200,
+          "ui_control": "slider",
+          "tick": 1
+        },
+        {
+          "name": "policy",
+          "label": "Security policy",
+          "type": "choice",
+          "choices": [
+            "none",
+            "security bundle SL3",
+            "security bundle SL4"
+          ],
+          "default": "none"
+        },
+        {
+          "name": "topology",
+          "label": "Network",
+          "type": "choice",
+          "choices": [
+            "star",
+            "ring",
+            "partial_mesh",
+            "hierarchy",
+            "meshed_backbone"
+          ],
+          "default": "star",
+          "choice_labels": {
+            "star": "Star",
+            "ring": "Ring",
+            "partial_mesh": "Partial mesh",
+            "hierarchy": "Hierarchical",
+            "meshed_backbone": "Meshed backbone"
+          },
+          "help": "Network layout only; this model still uses logical links. The picture changes; the results do not."
+        },
+        {
+          "name": "traffic_set",
+          "label": "Devices",
+          "type": "choice",
+          "choices": [
+            "common_endpoints",
+            "expanded_hierarchy"
+          ],
+          "default": "common_endpoints",
+          "choice_labels": {
+            "common_endpoints": "Smaller network",
+            "expanded_hierarchy": "Larger network"
+          },
+          "help": "The Larger network is available in the Hierarchical and Meshed backbone networks."
+        },
+        {
+          "name": "attacker_site",
+          "label": "Attacker on",
+          "type": "choice",
+          "choices": [
+            "switch",
+            "control:switch",
+            "switch:rtu",
+            "switch:relay",
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "control:s1",
+            "rtu:s3",
+            "relay:s4",
+            "s1:s2",
+            "s2:s3",
+            "s3:s4",
+            "s4:s1",
+            "rtu:s4",
+            "relay:s3",
+            "s1:s3",
+            "s2:s4",
+            "core",
+            "control:core",
+            "core:gw1",
+            "core:gw2",
+            "gw1:rtu",
+            "gw1:rtu2",
+            "gw2:relay",
+            "gw2:relay2",
+            "s5",
+            "s6",
+            "control:s2",
+            "s3:s5",
+            "s4:s5",
+            "s4:s6",
+            "s5:s6",
+            "s5:rtu",
+            "s5:rtu2",
+            "s6:relay",
+            "s6:relay2"
+          ],
+          "default": "switch",
+          "choice_labels": {
+            "switch": "Switch",
+            "control:switch": "Cable: Control centre to Switch",
+            "switch:rtu": "Cable: Switch to RTU",
+            "switch:relay": "Cable: Switch to Protection relay",
+            "s1": "Switch 1",
+            "s2": "Switch 2",
+            "s3": "Switch 3",
+            "s4": "Switch 4",
+            "control:s1": "Cable: Control centre to Switch 1",
+            "rtu:s3": "Cable: RTU to Switch 3",
+            "relay:s4": "Cable: Protection relay to Switch 4",
+            "s1:s2": "Cable: Switch 1 to Switch 2",
+            "s2:s3": "Cable: Switch 2 to Switch 3",
+            "s3:s4": "Cable: Switch 3 to Switch 4",
+            "s4:s1": "Cable: Switch 4 to Switch 1",
+            "rtu:s4": "Cable: RTU to Switch 4",
+            "relay:s3": "Cable: Protection relay to Switch 3",
+            "s1:s3": "Cable: Switch 1 to Switch 3",
+            "s2:s4": "Cable: Switch 2 to Switch 4",
+            "core": "Core switch",
+            "control:core": "Cable: Control centre to Core switch",
+            "core:gw1": "Cable: Core switch to Gateway 1",
+            "core:gw2": "Cable: Core switch to Gateway 2",
+            "gw1:rtu": "Cable: Gateway 1 to RTU",
+            "gw1:rtu2": "Cable: Gateway 1 to RTU 2",
+            "gw2:relay": "Cable: Gateway 2 to Protection relay",
+            "gw2:relay2": "Cable: Gateway 2 to Protection relay 2",
+            "s5": "Switch 5",
+            "s6": "Switch 6",
+            "control:s2": "Cable: Control centre to Switch 2",
+            "s3:s5": "Cable: Switch 3 to Switch 5",
+            "s4:s5": "Cable: Switch 4 to Switch 5",
+            "s4:s6": "Cable: Switch 4 to Switch 6",
+            "s5:s6": "Cable: Switch 5 to Switch 6",
+            "s5:rtu": "Cable: Switch 5 to RTU",
+            "s5:rtu2": "Cable: Switch 5 to RTU 2",
+            "s6:relay": "Cable: Switch 6 to Protection relay",
+            "s6:relay2": "Cable: Switch 6 to Protection relay 2"
+          },
+          "help": "Network layout only; this model still uses logical links. The marker shows a chosen switch or cable on the picture; it does not change the results."
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "At {intensity} flood messages per tick, control falls back to local mode {control_pct:.0f}% of the time under a control-class (MMS) flood and {telemetry_pct:.0f}% under a telemetry flood, but {bulk_pct:.0f}% under a bulk (DNP3) flood. {policy_text} Energy not served: {eens_none:.2f} kWh with no flood, {eens_control:.2f} under the control flood, because local fallback keeps the lights on.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Light flood",
+            "setup": {
+              "params": {
+                "intensity": 50,
+                "policy": "none",
+                "topology": "star",
+                "traffic_set": "common_endpoints",
+                "attacker_site": "switch"
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Heavy flood",
+            "setup": {
+              "params": {
+                "intensity": 200,
+                "policy": "none",
+                "topology": "star",
+                "traffic_set": "common_endpoints",
+                "attacker_site": "switch"
+              },
+              "seed": 7
+            }
+          }
+        ]
+      },
+      "requires_window_features": [
+        "security_visual_v1"
+      ]
+    },
+    {
+      "id": "4.6",
+      "title": "Quantum anonymous notification",
+      "status": "ready",
+      "engine_experiment": "lab.sec.qan",
+      "lesson_id": "lab4",
+      "question": "Can one party notify another while staying anonymous to the rest of the group?",
+      "requires_engine_features": [
+        "qan_protocol_v1"
+      ],
+      "params": [
+        {
+          "name": "n",
+          "label": "Parties in the group",
+          "type": "int",
+          "min": 3,
+          "max": 5,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "name": "notifier",
+          "label": "Notifier (not the receiver)",
+          "type": "choice",
+          "choices": [
+            "mg1",
+            "mg2",
+            "mg3"
+          ],
+          "default": "mg1"
+        },
+        {
+          "name": "receiver",
+          "label": "Receiver (not the notifier)",
+          "type": "choice",
+          "choices": [
+            "mg1",
+            "mg2",
+            "mg3"
+          ],
+          "default": "mg3"
+        },
+        {
+          "name": "p_z",
+          "label": "Chance the notifier kicks in a round",
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "decimals": 2,
+          "default": 0.45,
+          "ui_control": "slider",
+          "tick": 0.05
+        },
+        {
+          "name": "rounds",
+          "label": "Rounds",
+          "type": "int",
+          "min": 1,
+          "max": 9,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "name": "topology",
+          "label": "Network",
+          "type": "choice",
+          "choices": [
+            "hierarchy",
+            "meshed_backbone"
+          ],
+          "default": "hierarchy",
+          "choice_labels": {
+            "hierarchy": "Hierarchical",
+            "meshed_backbone": "Meshed backbone"
+          },
+          "help": "Network layout only; this model still uses logical links. The picture changes; the results do not."
+        },
+        {
+          "name": "traffic_set",
+          "label": "Devices",
+          "type": "choice",
+          "choices": [
+            "expanded_hierarchy"
+          ],
+          "default": "expanded_hierarchy",
+          "choice_labels": {
+            "expanded_hierarchy": "Larger network"
+          },
+          "help": "This experiment needs the Larger network so every party has its own site."
+        },
+        {
+          "name": "attacker_site",
+          "label": "Observer marker on",
+          "type": "choice",
+          "choices": [
+            "core",
+            "control:core",
+            "core:gw1",
+            "core:gw2",
+            "gw1:rtu",
+            "gw1:rtu2",
+            "gw2:relay",
+            "gw2:relay2",
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "control:s1",
+            "control:s2",
+            "s1:s3",
+            "s2:s3",
+            "s2:s4",
+            "s3:s5",
+            "s4:s5",
+            "s4:s6",
+            "s5:s6",
+            "s5:rtu",
+            "s5:rtu2",
+            "s6:relay",
+            "s6:relay2"
+          ],
+          "default": "core",
+          "choice_labels": {
+            "core": "Core switch",
+            "control:core": "Cable: Control centre to Core switch",
+            "core:gw1": "Cable: Core switch to Gateway 1",
+            "core:gw2": "Cable: Core switch to Gateway 2",
+            "gw1:rtu": "Cable: Gateway 1 to RTU",
+            "gw1:rtu2": "Cable: Gateway 1 to RTU 2",
+            "gw2:relay": "Cable: Gateway 2 to Protection relay",
+            "gw2:relay2": "Cable: Gateway 2 to Protection relay 2",
+            "s1": "Switch 1",
+            "s2": "Switch 2",
+            "s3": "Switch 3",
+            "s4": "Switch 4",
+            "s5": "Switch 5",
+            "s6": "Switch 6",
+            "control:s1": "Cable: Control centre to Switch 1",
+            "control:s2": "Cable: Control centre to Switch 2",
+            "s1:s3": "Cable: Switch 1 to Switch 3",
+            "s2:s3": "Cable: Switch 2 to Switch 3",
+            "s2:s4": "Cable: Switch 2 to Switch 4",
+            "s3:s5": "Cable: Switch 3 to Switch 5",
+            "s4:s5": "Cable: Switch 4 to Switch 5",
+            "s4:s6": "Cable: Switch 4 to Switch 6",
+            "s5:s6": "Cable: Switch 5 to Switch 6",
+            "s5:rtu": "Cable: Switch 5 to RTU",
+            "s5:rtu2": "Cable: Switch 5 to RTU 2",
+            "s6:relay": "Cable: Switch 6 to Protection relay",
+            "s6:relay2": "Cable: Switch 6 to Protection relay 2"
+          },
+          "help": "Network layout only; this model still uses logical links. The marker shows a chosen switch or cable on the picture; it does not change the results."
+        }
+      ],
+      "seed": {
+        "default": 42,
+        "editable": true
+      },
+      "summary": "{n} parties, {rounds} rounds, and the notifier kicks with probability {p_z:.2f} per round. The notifier kicked in {kicks} round(s). The first round in which the receiver saw a notification was {first_detect_round} (0 means never). Missed kicks: {missed}. False notifications: {false_notifications}. Chance of at least one kick in this many rounds: {p_detect_theory:.3f}. Model limits: secret sharing is modelled by its outcome (shares sum to 0 mod 2 pi), the GHZ states are distributed ideally, and delivery is a receiver-only relay.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Rare kicks",
+            "setup": {
+              "params": {
+                "n": 4,
+                "notifier": "mg1",
+                "receiver": "mg3",
+                "p_z": 0.2,
+                "rounds": 5,
+                "topology": "hierarchy",
+                "traffic_set": "expanded_hierarchy",
+                "attacker_site": "core"
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Frequent kicks",
+            "setup": {
+              "params": {
+                "n": 4,
+                "notifier": "mg1",
+                "receiver": "mg3",
+                "p_z": 0.8,
+                "rounds": 5,
+                "topology": "hierarchy",
+                "traffic_set": "expanded_hierarchy",
+                "attacker_site": "core"
+              },
+              "seed": 7
+            }
+          }
+        ]
+      },
+      "requires_window_features": [
+        "security_visual_v1"
+      ]
+    },
+    {
+      "id": "4.7",
+      "title": "Who sent it? Traffic analysis",
+      "status": "ready",
+      "engine_experiment": "lab.sec.anonymity",
+      "lesson_id": "lab4",
+      "question": "Can an observer of the traffic tell who sent an anonymous notification, and does cover traffic help?",
+      "requires_engine_features": [
+        "qan_anonymity_v1",
+        "qan_capture_v1"
+      ],
+      "params": [
+        {
+          "name": "cover_rate_per_s",
+          "label": "Cover traffic (messages per second)",
+          "type": "number",
+          "min": 0,
+          "max": 12,
+          "step": 0.5,
+          "decimals": 1,
+          "default": 8,
+          "ui_control": "slider",
+          "tick": 0.5
+        },
+        {
+          "name": "n_events",
+          "label": "Notifications observed",
+          "type": "int",
+          "min": 64,
+          "max": 256,
+          "step": 4,
+          "default": 256,
+          "ui_control": "slider",
+          "tick": 4
+        },
+        {
+          "name": "tap_candidate",
+          "label": "Sender whose link the tap watches",
+          "type": "choice",
+          "choices": [
+            "mg1",
+            "mg2",
+            "mg3",
+            "mg4"
+          ],
+          "default": "mg1"
+        },
+        {
+          "name": "topology",
+          "label": "Network",
+          "type": "choice",
+          "choices": [
+            "hierarchy",
+            "meshed_backbone"
+          ],
+          "default": "hierarchy",
+          "choice_labels": {
+            "hierarchy": "Hierarchical",
+            "meshed_backbone": "Meshed backbone"
+          },
+          "help": "Network layout only; this model still uses logical links. The picture changes; the results do not."
+        },
+        {
+          "name": "traffic_set",
+          "label": "Devices",
+          "type": "choice",
+          "choices": [
+            "expanded_hierarchy"
+          ],
+          "default": "expanded_hierarchy",
+          "choice_labels": {
+            "expanded_hierarchy": "Larger network"
+          },
+          "help": "This experiment needs the Larger network so every party has its own site."
+        },
+        {
+          "name": "attacker_site",
+          "label": "Attacker marker on",
+          "type": "choice",
+          "choices": [
+            "core",
+            "control:core",
+            "core:gw1",
+            "core:gw2",
+            "gw1:rtu",
+            "gw1:rtu2",
+            "gw2:relay",
+            "gw2:relay2",
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "control:s1",
+            "control:s2",
+            "s1:s3",
+            "s2:s3",
+            "s2:s4",
+            "s3:s5",
+            "s4:s5",
+            "s4:s6",
+            "s5:s6",
+            "s5:rtu",
+            "s5:rtu2",
+            "s6:relay",
+            "s6:relay2"
+          ],
+          "default": "core",
+          "choice_labels": {
+            "core": "Core switch",
+            "control:core": "Cable: Control centre to Core switch",
+            "core:gw1": "Cable: Core switch to Gateway 1",
+            "core:gw2": "Cable: Core switch to Gateway 2",
+            "gw1:rtu": "Cable: Gateway 1 to RTU",
+            "gw1:rtu2": "Cable: Gateway 1 to RTU 2",
+            "gw2:relay": "Cable: Gateway 2 to Protection relay",
+            "gw2:relay2": "Cable: Gateway 2 to Protection relay 2",
+            "s1": "Switch 1",
+            "s2": "Switch 2",
+            "s3": "Switch 3",
+            "s4": "Switch 4",
+            "s5": "Switch 5",
+            "s6": "Switch 6",
+            "control:s1": "Cable: Control centre to Switch 1",
+            "control:s2": "Cable: Control centre to Switch 2",
+            "s1:s3": "Cable: Switch 1 to Switch 3",
+            "s2:s3": "Cable: Switch 2 to Switch 3",
+            "s2:s4": "Cable: Switch 2 to Switch 4",
+            "s3:s5": "Cable: Switch 3 to Switch 5",
+            "s4:s5": "Cable: Switch 4 to Switch 5",
+            "s4:s6": "Cable: Switch 4 to Switch 6",
+            "s5:s6": "Cable: Switch 5 to Switch 6",
+            "s5:rtu": "Cable: Switch 5 to RTU",
+            "s5:rtu2": "Cable: Switch 5 to RTU 2",
+            "s6:relay": "Cable: Switch 6 to Protection relay",
+            "s6:relay2": "Cable: Switch 6 to Protection relay 2"
+          },
+          "help": "Network layout only; this model still uses logical links. The marker shows a chosen switch or cable on the picture; it does not change the results."
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "With {cover_rate_per_s:.1f} cover messages per second and {n_events} notifications, an observer of the whole network named the sender correctly {acc_global_pct:.1f}% of the time (with no cover traffic: {acc_global_0_pct:.1f}%). An observer tapping one node was right {acc_node_pct:.1f}% of the time and one tapping one link {acc_edge_pct:.1f}%. Guessing among four senders gives {chance_pct:.0f}%. Posterior entropy for the whole-network observer: {entropy_global_bits:.2f} bits (2 bits is complete doubt). The traffic model is abstract: it counts messages as they are sent and ignores routing, loss and congestion.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "No cover traffic",
+            "setup": {
+              "params": {
+                "cover_rate_per_s": 0,
+                "n_events": 64,
+                "tap_candidate": "mg1",
+                "topology": "hierarchy",
+                "traffic_set": "expanded_hierarchy",
+                "attacker_site": "core"
+              },
+              "seed": 11
+            }
+          },
+          {
+            "id": "B",
+            "label": "Heavy cover traffic",
+            "setup": {
+              "params": {
+                "cover_rate_per_s": 8,
+                "n_events": 64,
+                "tap_candidate": "mg1",
+                "topology": "hierarchy",
+                "traffic_set": "expanded_hierarchy",
+                "attacker_site": "core"
+              },
+              "seed": 11
+            }
+          }
+        ]
+      },
+      "requires_window_features": [
+        "security_visual_v1",
+        "capture_v1"
+      ],
+      "credit_evidence": "capture_pair_v1"
+    }
+  ],
+  "curriculum_id": "edu-lab-v1",
+  "quiz": {
+    "version": 2,
+    "pass_pct": 70,
+    "questions": [
+      {
+        "id": "t1",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "4.1",
+        "prompt": "An insider holds valid signing keys and sends a harmful command. What does a valid signature on it prove?",
+        "options": [
+          "That the command is safe",
+          "That the command came from outside the control network",
+          "Only who signed it, not that the command is safe",
+          "That the defense has blocked it"
+        ],
+        "answer": 2,
+        "explanation": "A signature shows who sent a command. It does not show that the command is safe: proving who sent it is not the same as proving it is harmless."
+      },
+      {
+        "id": "s4.1",
+        "slot": "s4.1",
+        "kind": "simulation",
+        "experiment": "4.1",
+        "prompt": "Run experiment 4.1 with setup A (Legacy insider, QDS) and setup B (Credentialed insider, QDS). Which admitted more forged commands?",
+        "options": [
+          "Setup A (Legacy insider, QDS)",
+          "Setup B (Credentialed insider, QDS)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "A legacy insider has no signing keys, so QDS rejects its forgeries. A credentialed insider signs validly, so QDS admits most of its forgeries: a valid signer is not a safe command. Engine result: Setup A: 0.0 %; setup B: 93.8 %.",
+        "setups": [
+          {
+            "experiment": "4.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "4.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "forged_admitted",
+          "unit": "%",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t2",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "4.1",
+        "prompt": "Why does the lab report the share of real commands admitted as well as the share of forged commands admitted?",
+        "options": [
+          "Real commands are never affected by a defense",
+          "A defense that blocks everything would stop all forgeries but also the real commands, so both sides must be measured",
+          "Forged commands cannot be measured on their own",
+          "Only real commands can cause harm"
+        ],
+        "answer": 1,
+        "explanation": "A defense is only useful if it blocks the forgeries and still lets the real commands through, so the lab measures what it blocks and what it wrongly blocks."
+      },
+      {
+        "id": "s4.2",
+        "slot": "s4.2",
+        "kind": "simulation",
+        "experiment": "4.2",
+        "prompt": "Run experiment 4.2 with setup A (Two approvals) and setup B (Three approvals). Which had more energy not served under the approval defense?",
+        "options": [
+          "Setup A (Two approvals)",
+          "Setup B (Three approvals)",
+          "About the same (within rounding)"
+        ],
+        "answer": 2,
+        "explanation": "In this scenario both approval thresholds block the harm equally, so energy not served is the same. Compare the bars instead of assuming that more approvals always change the result. Engine result: Setup A: 0.47 kWh; setup B: 0.47 kWh.",
+        "setups": [
+          {
+            "experiment": "4.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "4.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "eens_qss",
+          "unit": "kWh",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t3",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "4.2",
+        "prompt": "Why does requiring several parties to approve a large load-shed help against an insider who holds valid keys?",
+        "options": [
+          "It makes the signatures longer and harder to forge",
+          "It hides the command from the insider",
+          "One set of stolen keys is not enough: the harmful command also needs approval from other independent parties",
+          "It increases the link speed"
+        ],
+        "answer": 2,
+        "explanation": "A single compromised party can no longer cause the shed alone, because other independent parties must agree first."
+      },
+      {
+        "id": "s4.3",
+        "slot": "s4.3",
+        "kind": "simulation",
+        "experiment": "4.3",
+        "prompt": "Run experiment 4.3 with setup B (Heavy flood). Which flood pushed control into local fallback the LEAST?",
+        "options": [
+          "A control-class (MMS) flood",
+          "A telemetry (C37.118) flood",
+          "A bulk (DNP3) flood"
+        ],
+        "answer": 2,
+        "explanation": "A bulk flood rides a lower priority class, so control setpoints still get through; control-class and telemetry floods compete with them directly. Engine result: Setup B: control 86.1 %; telemetry 90.3 %; bulk 0.0 %.",
+        "setup_ref": {
+          "experiment": "4.3",
+          "setup": "B"
+        },
+        "derive": {
+          "kind": "argmin_metric",
+          "metrics": [
+            "control_pct",
+            "telemetry_pct",
+            "bulk_pct"
+          ],
+          "unit": "%"
+        }
+      },
+      {
+        "id": "t4",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "4.3",
+        "prompt": "Why can message authentication not fix a flooded control link?",
+        "options": [
+          "Authentication cannot check bulk messages",
+          "Flood messages always carry valid signatures",
+          "Authentication slows the flood down",
+          "The junk traffic already uses up the link's capacity before any message can be checked"
+        ],
+        "answer": 3,
+        "explanation": "A flood harms by crowding real traffic off the link, not by pretending to be someone. Checking a message happens after it has used the link, so a fix has to act on the traffic itself."
+      },
+      {
+        "id": "s4.6",
+        "slot": "s4.6",
+        "kind": "simulation",
+        "experiment": "4.6",
+        "prompt": "Run experiment 4.6 with setup A (Rare kicks) and setup B (Frequent kicks). In which did the notifier kick in more rounds?",
+        "options": [
+          "Setup A (Rare kicks)",
+          "Setup B (Frequent kicks)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "The notifier kicks with the chance you set in each round, so the setup with the higher chance produces more kicks. The receiver only sees the kicks that happen. Engine result: Setup A: 1 round(s); setup B: 3 round(s).",
+        "setups": [
+          {
+            "experiment": "4.6",
+            "setup": "A"
+          },
+          {
+            "experiment": "4.6",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "kicks",
+          "unit": "round(s)",
+          "direction": "higher",
+          "abs_tol": 0,
+          "rel_tol": 0
+        }
+      },
+      {
+        "id": "t5",
+        "slot": "t5",
+        "kind": "theory",
+        "experiment": "4.3",
+        "prompt": "In experiment 4.3 the energy not served barely changes under a control-class flood. Why?",
+        "options": [
+          "The flood is blocked before it reaches the link",
+          "Energy not served is not measured during a flood",
+          "Local fallback keeps the lights on, but with less coordination",
+          "Floods only affect telemetry"
+        ],
+        "answer": 2,
+        "explanation": "When control messages are crowded out, control falls back to local mode, which keeps the lights on at the cost of coordination."
+      },
+      {
+        "id": "s4.7",
+        "slot": "s4.7",
+        "kind": "simulation",
+        "experiment": "4.7",
+        "prompt": "Run experiment 4.7 with setup A (No cover traffic) and setup B (Heavy cover traffic). These setups load the fixed Experiment-tab sweep (64 events, seed 11), not the blind Capture tab, so this answer is true only for that sweep. In which did an observer of the whole network name the sender correctly more often?",
+        "options": [
+          "Setup A (No cover traffic)",
+          "Setup B (Heavy cover traffic)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "In this fixed sweep, without background cover traffic the whole-network observer names the sender more often. Cover traffic adds look-alike messages, which pushes guesses toward chance (25 %), but a short blind run has sampling noise and can differ.",
+        "setups": [
+          {
+            "experiment": "4.7",
+            "setup": "A"
+          },
+          {
+            "experiment": "4.7",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "acc_global_pct",
+          "unit": "%",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t1b",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "4.1",
+        "prompt": "Experiment 4.1 admits a harmful command carrying a valid insider signature. Which extra safeguard acts on the command's effect?",
+        "options": [
+          "Require independent approval for a large load shed",
+          "Verify the same signature again",
+          "Increase the command's byte length",
+          "Hide the signature from the receiver"
+        ],
+        "answer": 0,
+        "explanation": "An approval check on a large shed can block harm even when the insider's signature is valid."
+      },
+      {
+        "id": "s4.1b",
+        "slot": "s4.1",
+        "kind": "simulation",
+        "experiment": "4.1",
+        "prompt": "Run experiment 4.1 with setups A and B. Under QDS, which insider case left less energy unserved?",
+        "options": [
+          "Setup A (Legacy insider, QDS)",
+          "Setup B (Credentialed insider, QDS)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "QDS rejects the unsigned legacy forgery, so energy service stays near the healthy level in setup A. Engine result: Setup A: 0.47 kWh; setup B: 4.04 kWh.",
+        "setups": [
+          {
+            "experiment": "4.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "4.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "eens_defended",
+          "unit": "kWh",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t2b",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "4.1",
+        "prompt": "A defense blocks every forged command but also blocks every real command. How should this defense be judged?",
+        "options": [
+          "Successful, because forgeries are blocked",
+          "Poor, because legitimate operation is blocked too",
+          "Unmeasurable, because real commands are ignored",
+          "Successful only for a legacy insider"
+        ],
+        "answer": 1,
+        "explanation": "A useful defense must block forgeries while admitting real commands. Blocking both fails the availability side of the test."
+      },
+      {
+        "id": "s4.2b",
+        "slot": "s4.2",
+        "kind": "simulation",
+        "experiment": "4.2",
+        "prompt": "Run experiment 4.2 with setup B (Three approvals). Which defense left the least energy unserved under the credentialed insider attack?",
+        "options": [
+          "No defense",
+          "QDS signatures only",
+          "QDS + three approvals"
+        ],
+        "answer": 2,
+        "explanation": "Signatures alone admit the insider's harmful command; independent approval blocks its effect. Engine result: Setup B: no defense 4.04 kWh; QDS 4.04 kWh; QDS + approval 0.47 kWh.",
+        "setup_ref": {
+          "experiment": "4.2",
+          "setup": "B"
+        },
+        "derive": {
+          "kind": "argmin_metric",
+          "metrics": [
+            "eens_none",
+            "eens_qds",
+            "eens_qss"
+          ],
+          "unit": "kWh"
+        }
+      },
+      {
+        "id": "t3b",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "4.2",
+        "prompt": "A 2-of-3 approval rule protects a large load shed. One insider holds one valid key. Can that insider approve the shed alone?",
+        "options": [
+          "Yes, because one valid signature is enough",
+          "No, a second independent approval is needed",
+          "Yes, if the message is sent twice",
+          "No, because the key becomes invalid"
+        ],
+        "answer": 1,
+        "explanation": "One valid signer cannot satisfy a 2-of-3 approval rule; another independent party must approve."
+      },
+      {
+        "id": "s4.3b",
+        "slot": "s4.3",
+        "kind": "simulation",
+        "experiment": "4.3",
+        "prompt": "Run experiment 4.3 with setups A (Light flood) and B (Heavy flood). Under a control-class flood, which left more energy unserved?",
+        "options": [
+          "Setup A (Light flood)",
+          "Setup B (Heavy flood)",
+          "About the same (within rounding)"
+        ],
+        "answer": 2,
+        "explanation": "Local fallback preserves service in these runs even though control messages are crowded out. Engine result: Setup A: 0.04 kWh; setup B: 0.04 kWh.",
+        "setups": [
+          {
+            "experiment": "4.3",
+            "setup": "A"
+          },
+          {
+            "experiment": "4.3",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "eens_control",
+          "unit": "kWh",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t4b",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "4.3",
+        "prompt": "A control-class flood fills the control link. At what point must a useful traffic defense act?",
+        "options": [
+          "Before excess traffic consumes the link's capacity",
+          "Only after every frame reaches its destination",
+          "Only after the simulator reports energy not served",
+          "After checking the same signature twice"
+        ],
+        "answer": 0,
+        "explanation": "The flood delays setpoints while it uses the link. Limiting excess traffic before it fills the link addresses that cause."
+      },
+      {
+        "id": "t5b",
+        "slot": "t5",
+        "kind": "theory",
+        "experiment": "4.3",
+        "prompt": "A flood leaves energy not served nearly unchanged. Which measurement still shows that communication harmed coordination?",
+        "options": [
+          "Time spent in local fallback",
+          "Energy not served for critical loads",
+          "The share of forged commands admitted",
+          "The number of signing keys"
+        ],
+        "answer": 0,
+        "explanation": "Fallback time reveals that setpoints were late even when local control kept energy service steady."
+      },
+      {
+        "id": "s4.6b",
+        "slot": "s4.6",
+        "kind": "simulation",
+        "experiment": "4.6",
+        "prompt": "Run experiment 4.6 with setups A (Rare kicks) and B (Frequent kicks). In which did the receiver first see a notification in an earlier round?",
+        "options": [
+          "Setup A (Rare kicks)",
+          "Setup B (Frequent kicks)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "The receiver can only notice a kick after it happens, so a notifier that kicks with a higher chance per round is noticed sooner. Engine result: Setup A: 5 round(s); setup B: 1 round(s).",
+        "setups": [
+          {
+            "experiment": "4.6",
+            "setup": "A"
+          },
+          {
+            "experiment": "4.6",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "first_detect_round",
+          "unit": "round(s)",
+          "direction": "lower",
+          "abs_tol": 0,
+          "rel_tol": 0
+        }
+      },
+      {
+        "id": "s4.7b",
+        "slot": "s4.7",
+        "kind": "theory",
+        "experiment": "4.7",
+        "prompt": "In the blind capture, why do you submit your guesses before the true senders are shown?",
+        "options": [
+          "So the reveal cannot change what you already concluded from the rows alone",
+          "So the automated observer can see your answers first",
+          "Because the true senders are not known until you guess",
+          "To save time, since the reveal is the same either way"
+        ],
+        "answer": 0,
+        "explanation": "An honest test of what the metadata shows needs your conclusion to come from the rows alone. Seeing the truth first would let you explain the pattern after the fact. One short run also has sampling noise, so a run with cover traffic can occasionally do as well as one without it."
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+ "pdf": "lab2.pdf",
+ "sha256": "bc7e517e28c9c44299b1d5f9a06a980837c419ddc1c1f738162734a211fd9b30",
+ "pages": 14,
+ "width_px": 1600,
+ "slides": [
+  {
+   "page": 1,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                  BACKGROUND LECTURE\n\n\n\n\n01 A delivered message can still be too late\n1.   Microgrid controllers exchange measurements and commands. Correct values matter, but so\n     do delivery time and the meaning of each message.\n2.   This lab follows frames through a small store-and-forward network and lets you inspect\n     actual encoded protocol fields.\n3.   Before this lab: calculate serialization delay, explain queue overflow, and distinguish a\n     telemetry read from a control action.\n\n\n\n\nQuestion: what makes a message useful to a control loop?\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                     1 / 14"
+  },
+  {
+   "page": 2,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                            EXPERIMENT 2.1\n\n\n\n\n02 Devices have different roles\n\n                                                                                          RTU\n\n       Control centre                                                          Switch\n\n\n                                                                                         Relay\nThree duplex cables = six directional links\n\nThe topology has three duplex cables, represented as six directional links. A congested direction need\nnot imply identical congestion in reverse.\n\n2.1: trace the full request and response path.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                          2 / 14"
+  },
+  {
+   "page": 3,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                          FOUNDATION\n\n\n\n\n03 Layers answer different questions\n1.   Ethernet identifies local frame delivery. IP identifies network endpoints. TCP fields identify\n     an illustrative transport segment.\n2.   Application fields say what the operation means: read registers, report a point, select an\n     action or publish an event.\n3.   A correctly encoded frame is not proof of a complete protocol stack, interoperable\n     implementation or secure deployment.\n\n\n\n\n2.3: decode the application meaning, not only the address fields.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                      3 / 14"
+  },
+  {
+   "page": 4,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                     EXPERIMENT 2.1\n\n\n\n\n04 Where delay comes from\n1.   Serialization time = 8 × frame bytes / link rate in bits per second.\n2.   End-to-end delay includes serialization, propagation, queue waiting and endpoint processing\n     along the path.\n3.   Store-and-forward means a switch receives a complete frame before transmitting it on the\n     next link.\n\n\n\n\nA faster link reduces serialization, not every component of delay.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                   4 / 14"
+  },
+  {
+   "page": 5,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                   WORKED EXAMPLE\n\n\n\n\n05 Worked example: two hops\n1.   A 66-byte frame on a 1 Mbit/s link takes 528 microseconds, or 0.528 ms, to serialize.\n2.   With two store-and-forward links, each with 2 ms propagation and no queue: 2 × (0.528 +\n     2) = 5.056 ms one way.\n3.   A round trip also includes endpoint processing and response-frame transmission. It is not\n     automatically twice the request delay.\n\n\n\n\nUse the response size and processing time when predicting a round trip.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                     5 / 14"
+  },
+  {
+   "page": 6,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                            EXPERIMENT 2.2\n\n\n\n\n06 A queue absorbs a burst, not sustained overload\n1.   When a link is busy, frames wait in its FIFO queue. FIFO serves waiting frames in arrival\n     order.\n2.   If arrivals persist faster than the link can transmit, the queue grows until its finite capacity is\n     reached.\n3.   In this lab, a link can hold 100 waiting frames. Full-queue arrivals are dropped; the\n     transmitting frame is separate.\n\n\n\n\n2.2: more buffer delays overflow but does not create bandwidth.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                          6 / 14"
+  },
+  {
+   "page": 7,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                    WORKED EXAMPLE\n\n\n\n\n07 Worked example: arrival rate exceeds service\n1.   A 66-byte frame on a 100 kbit/s link needs 5.28 ms of service: approximately 189 frames/s.\n2.   One arrival every 1 ms is 1,000 frames/s. During a sustained burst, arrivals exceed service\n     by about 811 frames/s.\n3.   The exact number of drops depends on burst duration, initial queue state, event ordering and\n     the rest of the path.\n\n\n\n\nPredict queue growth before predicting the exact drop count.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                   7 / 14"
+  },
+  {
+   "page": 8,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                   PROTOCOL: MODBUS\n\n\n\n\n08 Modbus: reading values\n1.   The lab sends a read of two holding registers. The function code and requested register\n     range define the application request.\n2.   The reply carries values; byte layout and scaling determine how to interpret them.\n3.   A successful read demonstrates the message exchange. It does not demonstrate permission\n     checks or cryptographic protection.\n\n\n\n\n2.1 / 2.3: distinguish a register value from its engineering interpretation.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                   8 / 14"
+  },
+  {
+   "page": 9,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                          PROTOCOL: DNP3\n\n\n\n\n09 DNP3: reporting an indexed point\n1.   The lab uses a READ request and a binary-input response, including group, variation and\n     point-status information.\n2.   Object identifiers tell the receiver how to interpret the returned point. A status flag is part of\n     the evidence, not decorative metadata.\n3.   Inspect the operation and returned point together rather than interpreting an isolated byte as\n     the whole transaction.\n\n\n\n\n2.3: protocol fields connect wire bytes to an application meaning.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                        9 / 14"
+  },
+  {
+   "page": 10,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                      PROTOCOL: IEC 104\n\n\n\n\n10 IEC 104: select, then execute\n1.   Selection identifies the intended action. Confirmation establishes that the selection was\n     accepted.\n2.   Execution requests the action, followed by an execution confirmation. The lab enforces this\n     order.\n3.   An execute request without a confirmed selection is refused. Ordering is part of application\n     correctness.\n\n\n\n\n2.1: delivered frames do not imply a valid control sequence.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                      10 / 14"
+  },
+  {
+   "page": 11,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                    PROTOCOL: GOOSE\n\n\n\n\n11 GOOSE: an Ethernet event publication\n1.   GOOSE publications in this lab use Ethernet directly: no IP or TCP layer is added.\n2.   State number identifies a state change; sequence number distinguishes repeated publications\n     of that state.\n3.   The modeled publication times are 0, 1, 3 and 7 ms. Repetition helps distribute an event, but\n     delivery still depends on the network.\n\n\n\n\n2.3: EtherType and application fields explain why this frame is different.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                  11 / 14"
+  },
+  {
+   "page": 12,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                     BEFORE YOU RUN\n\n\n\n\n12 Choose a metric that matches the question\n1.   Delivery: how many frames or transactions completed? Timeliness: how long did they take,\n     and were deadlines met?\n2.   Congestion: where did queues grow, what was the maximum queue, and which frames\n     dropped?\n3.   Correctness: did the application sequence complete and did the receiver interpret the\n     intended fields?\n\n\n\n\nUse the event trace to connect a network mechanism to a measured outcome.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                  12 / 14"
+  },
+  {
+   "page": 13,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                           DISCUSS\n\n\n\n\n13 Readiness check\n1.   What happens to serialization delay when the same frame uses a link with ten times the rate?\n2.   Why can adding queue capacity make a control system less timely?\n3.   Does seeing valid TCP fields prove that retransmissions and congestion control were\n     simulated?\n\n\n\n\nPredict where the first queue will build during a burst.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                 13 / 14"
+  },
+  {
+   "page": 14,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 2                                                      REFERENCES\n\n\n\n\n14 Scope and reading\n1.   Included: a six-directional-link FIFO model, finite queues, encoded example frames and\n     specific application sequences.\n2.   Omitted: TCP handshake/retransmission/congestion control, a full switched-network stack\n     and security validation of the protocols.\n3.   Read docs/05-lab2-communications.md and the Modbus Organization’s Application\n     Protocol Specification V1.1b3.\n\n\n\n\nFrame validity and complete protocol implementation are different claims.\n\nMicrogrid communications | Background before experimentation | Release 2.2.0                  14 / 14"
+  }
+ ]
+}

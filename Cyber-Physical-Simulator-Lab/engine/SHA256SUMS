@@ -1,0 +1,10 @@
+10ea3eb8192cb13bbe70ced6e4d1014941e0810cba157aae6a644fea17ff6d5c  ./LICENSE
+2039e33ccb8f67f5b70532aa0e0a927259cd85a7e8505bf933c32622924f13e9  ./manifest-quam-edu-2.2.1-amd64.json
+fcd1aad5d35229a805e4837df6b2c3212f3d9f2e0485a5addaab15ce2829dbb8  ./manifest-quam-edu-2.2.1-arm64.json
+6f2dfd3e7106a07c571ea485df61d85fb1a5dc749c1ad6c93bf84f4f4dd2b52d  ./packages-quam-edu-2.2.1-amd64.txt
+6f2dfd3e7106a07c571ea485df61d85fb1a5dc749c1ad6c93bf84f4f4dd2b52d  ./packages-quam-edu-2.2.1-arm64.txt
+b1f23c5c35514ebc6514352dc3f5e9df9a54a9864643c87e54558c7b4372fb93  ./quam-edu-2.2.1-amd64.tar.gz
+a7fb9cc47557300dee68c87546cf7654b3f112783f3a19d5c7512252c1cb5147  ./quam-edu-2.2.1-amd64.tar.gz.sha256
+1184393fa18724fe5968ddb3141cd636a05ad0af2c4d840b3b1f8959205ee32c  ./quam-edu-2.2.1-arm64.tar.gz
+e7b49c77d978b5cdcf47fae34927a5b881f3db187cde511adba937a195adf130  ./quam-edu-2.2.1-arm64.tar.gz.sha256
+ae4ed581239ddf1295e0b5438edccb6c342f6a9d86d10ad5846f47ea54f592f3  ./quam_edu_launcher.py

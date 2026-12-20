@@ -1,0 +1,20 @@
+Cyber-Physical Simulator Lab, version 2.2.2-student
+Copyright (c) 2026 the QuAM authors.
+
+This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike
+4.0 International License (CC BY-NC-SA 4.0).
+Summary: https://creativecommons.org/licenses/by-nc-sa/4.0/
+Legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+It covers the lab window (app/), the engine launcher (engine/quam_edu_launcher.py),
+the lesson content, the manuals and documents, the icons, images and launchers in
+this folder, and the QuAM research simulator code and the lab engine (cps-lab-engine)
+inside the engine images. Any older "no license has been granted" notice inside the
+engine images is replaced by this file.
+
+When you share or adapt this work, credit "the QuAM authors" and the title
+"Cyber-Physical Simulator Lab", link to the licence, say whether you made changes,
+do not use it for commercial purposes, and share adaptations under the same licence.
+
+Third-party components keep their own licences and are not covered by this licence.
+See THIRD-PARTY-NOTICES.txt.

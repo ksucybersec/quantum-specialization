@@ -1,0 +1,726 @@
+{
+  "pack_schema": 3,
+  "curriculum_id": "edu-lab-v1",
+  "lab": "lab5",
+  "title": "Energy and cyber working together",
+  "content_version": "3.1.0",
+  "order": 5,
+  "background": {
+    "image": null,
+    "caption": ""
+  },
+  "intro": "Labs 1 to 4 looked at the grid, the network and the attacks one at a time. Here they work together. Some actions stay local: each generator's droop control reacts to its own frequency, the battery responds to a shortfall by itself (automatic battery response), and under-frequency load shedding acts at the protection relay. Other actions are messages that must be delivered: telemetry going up to the controller, setpoints going down to the generators (secondary setpoint control), breaker commands, and the programming of a safety instrumented system (SIS). A delivered message can be late, dropped or forged. If a setpoint does not arrive, the microgrid keeps the last good setpoint for about 2 seconds, then falls back to local control. A forged breaker command can open a real breaker. A SIS that can be reprogrammed can be attacked too. The four experiments measure what changes on the energy side when something changes on the cyber side. This is a teaching model, and every result repeats its limits. It has no automatic generation control (AGC) and no area control error (ACE), and no remote battery dispatch. The battery does not feed the frequency model, load shedding is report-only and does not change energy not served, and the SIS here also trips on the island disturbance alone. So experiment 5.2 shows its battery panel and its frequency panel separately instead of joining them into one curve. Everything is simulated; nothing touches a real device.",
+  "experiments": [
+    {
+      "id": "5.1",
+      "title": "Setpoints under a traffic flood",
+      "status": "ready",
+      "engine_experiment": "lab.coord.setpoints",
+      "lesson_id": "lab5",
+      "preset_version": "1",
+      "requires_engine_features": [
+        "energy_cyber_v1"
+      ],
+      "question": "What happens to the generators' setpoints when other traffic floods the control network?",
+      "params": [
+        {
+          "name": "flood_class",
+          "label": "Flood traffic",
+          "type": "choice",
+          "choices": [
+            "control (MMS)",
+            "telemetry (C37.118)",
+            "bulk (DNP3)"
+          ],
+          "default": "control (MMS)",
+          "help": "The kind of traffic that fills the link. Each kind has its own priority class."
+        },
+        {
+          "name": "max_intensity",
+          "label": "Strongest flood",
+          "type": "int",
+          "min": 30,
+          "max": 100,
+          "step": 5,
+          "default": 100,
+          "unit": "messages per tick",
+          "help": "The sweep runs from no flood up to this level.",
+          "ui_control": "slider",
+          "tick": 5
+        }
+      ],
+      "seed": {
+        "default": 0,
+        "editable": true
+      },
+      "summary": "{flood_class} flood, up to {max_intensity} messages per tick. The busiest link first went over its capacity at {first_link_over_1} messages per tick, and control first fell back to local mode at {first_fallback}. At the top level {missed_pct_max} % of the setpoints were dropped and control was in local fallback {fallback_pct_max} % of the time. Critical-load energy not served rose from {crit_quiet:.4f} to {crit_max:.4f} kWh. The same flood sent as {comparison} traffic put control in fallback {comparison_fallback_pct} % of the time.",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Control-class flood",
+            "setup": {
+              "params": {
+                "flood_class": "control (MMS)",
+                "max_intensity": 100
+              },
+              "seed": 0
+            }
+          },
+          {
+            "id": "B",
+            "label": "Bulk flood",
+            "setup": {
+              "params": {
+                "flood_class": "bulk (DNP3)",
+                "max_intensity": 100
+              },
+              "seed": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "5.2",
+      "title": "Battery reserve and load shedding",
+      "status": "ready",
+      "engine_experiment": "lab.coord.reserve",
+      "lesson_id": "lab5",
+      "preset_version": "1",
+      "requires_engine_features": [
+        "energy_cyber_v1"
+      ],
+      "question": "How much of a shortfall can a battery cover, and what does load shedding change?",
+      "params": [
+        {
+          "name": "panel",
+          "label": "Panel",
+          "type": "choice",
+          "choices": [
+            "battery energy",
+            "frequency protection"
+          ],
+          "default": "battery energy",
+          "choice_labels": {
+            "battery energy": "Battery",
+            "frequency protection": "Frequency"
+          },
+          "help": "Two separate models, never joined into one curve. Battery uses the next three settings; Frequency (load shedding) uses Largest loss."
+        },
+        {
+          "name": "battery_kwh",
+          "label": "Battery energy",
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "decimals": 0,
+          "default": 25,
+          "unit": "kWh",
+          "help": "Battery panel: the energy the battery holds.",
+          "ui_control": "slider",
+          "tick": 5
+        },
+        {
+          "name": "max_kw",
+          "label": "Battery power",
+          "type": "number",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "decimals": 0,
+          "default": 50,
+          "unit": "kW",
+          "help": "Battery panel: the most power the battery can deliver at once.",
+          "ui_control": "slider",
+          "tick": 5
+        },
+        {
+          "name": "drop_pct",
+          "label": "Generation drop",
+          "type": "number",
+          "min": 10,
+          "max": 50,
+          "step": 5,
+          "decimals": 0,
+          "default": 25,
+          "unit": "%",
+          "help": "Battery panel: how much generation is lost at 5 minutes.",
+          "ui_control": "slider",
+          "tick": 5
+        },
+        {
+          "name": "max_loss_pct",
+          "label": "Largest loss",
+          "type": "int",
+          "min": 10,
+          "max": 50,
+          "step": 5,
+          "default": 50,
+          "unit": "%",
+          "help": "Frequency panel: the sweep runs up to this share of load lost.",
+          "ui_control": "slider",
+          "tick": 5
+        }
+      ],
+      "seed": {
+        "default": 0,
+        "editable": true
+      },
+      "summary": "Battery panel: a {drop_pct:.0f} % drop in generation is a {shortfall_kw} kW shortfall for an hour. With no battery {eens_no_battery} kWh of energy is not served; with a {battery_kwh:.0f} kWh battery limited to {max_kw:.0f} kW it is {eens_chosen} kWh. The battery's highest output was {peak_kw_chosen} kW, minutes until it ran empty ('-' if never): {empty_min_chosen}, and {final_kwh_chosen} kWh was left at the end.",
+      "summary_alt": {
+        "requires": "first_collapse_off",
+        "text": "Frequency panel, up to {max_loss_pct} % of load lost. With load shedding off the island first collapsed at {first_collapse_off} % lost; with it on, at {first_collapse_on}. At the largest loss the lowest frequency was {nadir_on_max} Hz with shedding on and {nadir_off_max} Hz with it off."
+      },
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Battery limited to 50 kW",
+            "setup": {
+              "params": {
+                "panel": "battery energy",
+                "battery_kwh": 25,
+                "max_kw": 50,
+                "drop_pct": 25,
+                "max_loss_pct": 50
+              },
+              "seed": 0
+            }
+          },
+          {
+            "id": "B",
+            "label": "Battery limited to 20 kW",
+            "setup": {
+              "params": {
+                "panel": "battery energy",
+                "battery_kwh": 25,
+                "max_kw": 20,
+                "drop_pct": 25,
+                "max_loss_pct": 50
+              },
+              "seed": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "5.3",
+      "title": "Demand attack or forged command",
+      "status": "ready",
+      "engine_experiment": "lab.coord.demand_vs_command",
+      "lesson_id": "lab5",
+      "preset_version": "1",
+      "requires_engine_features": [
+        "energy_cyber_v1"
+      ],
+      "question": "A surge of attacked demand and a forged breaker command can both pull the frequency down. Which does command authentication stop?",
+      "params": [
+        {
+          "name": "size_pct",
+          "label": "Attack size",
+          "type": "number",
+          "min": 10,
+          "max": 40,
+          "step": 5,
+          "decimals": 0,
+          "default": 20,
+          "unit": "% of load",
+          "help": "Both attacks are sized as a share of the 540 kW nominal load.",
+          "ui_control": "slider",
+          "tick": 5
+        },
+        {
+          "name": "mode",
+          "label": "Demand pattern",
+          "type": "choice",
+          "choices": [
+            "step",
+            "oscillate"
+          ],
+          "default": "step",
+          "choice_labels": {
+            "step": "Step",
+            "oscillate": "Oscillating"
+          },
+          "help": "Step switches the extra demand on once; Oscillating switches it on and off."
+        }
+      ],
+      "seed": {
+        "default": 0,
+        "editable": true
+      },
+      "summary": "A {size_pct:.0f} % attack ({size_kw} kW, {mode}). Lowest frequency: {nadir_base} Hz with only the island disturbance, {nadir_demand} Hz with the demand attack, {nadir_command} Hz with the forged breaker command, and {nadir_command_auth} Hz when commands are authenticated.",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "20 % attack",
+            "setup": {
+              "params": {
+                "size_pct": 20,
+                "mode": "step"
+              },
+              "seed": 0
+            }
+          },
+          {
+            "id": "B",
+            "label": "30 % attack",
+            "setup": {
+              "params": {
+                "size_pct": 30,
+                "mode": "step"
+              },
+              "seed": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "5.4",
+      "title": "Breaker command and the safety system",
+      "status": "ready",
+      "engine_experiment": "lab.coord.breaker_sis",
+      "lesson_id": "lab5",
+      "preset_version": "1",
+      "requires_engine_features": [
+        "energy_cyber_v1"
+      ],
+      "question": "Can a safety system stop a forged breaker command, and what happens if the safety system itself is reprogrammed?",
+      "params": [
+        {
+          "name": "gen_loss_pct",
+          "label": "Generation tripped",
+          "type": "number",
+          "min": 10,
+          "max": 60,
+          "step": 5,
+          "decimals": 0,
+          "default": 35,
+          "unit": "%",
+          "help": "The share of the 540 kW generation the forged command trips.",
+          "ui_control": "slider",
+          "tick": 5
+        }
+      ],
+      "seed": {
+        "default": 0,
+        "editable": true
+      },
+      "summary": "A forged command trips {gen_loss_pct:.0f} % of generation ({gen_loss_kw} kW). Lowest frequency: {nadir_bare} Hz with no SIS, {nadir_sis} Hz with the SIS, {nadir_triton} Hz with the SIS reprogrammed by TRITON, and {nadir_authenticated} Hz with authenticated SIS programming.",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "35 % generation loss",
+            "setup": {
+              "params": {
+                "gen_loss_pct": 35
+              },
+              "seed": 0
+            }
+          },
+          {
+            "id": "B",
+            "label": "10 % generation loss",
+            "setup": {
+              "params": {
+                "gen_loss_pct": 10
+              },
+              "seed": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "quiz": {
+    "version": 2,
+    "pass_pct": 70,
+    "questions": [
+      {
+        "id": "t1",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "5.1",
+        "prompt": "The control network is cut. Which of these still works?",
+        "options": [
+          "Droop control in each generator",
+          "Secondary setpoints from the controller",
+          "A breaker command from the control centre",
+          "Reprogramming the SIS from the engineering workstation"
+        ],
+        "answer": 0,
+        "explanation": "Droop control uses only the generator's own frequency measurement. Setpoints, breaker commands and SIS programming are messages, so they must be delivered."
+      },
+      {
+        "id": "s5.1",
+        "slot": "s5.1",
+        "kind": "simulation",
+        "experiment": "5.1",
+        "prompt": "Run experiment 5.1 with setup A (Control-class flood) and setup B (Bulk flood). In which was control in local fallback more of the time at the strongest flood?",
+        "options": [
+          "Setup A (Control-class flood)",
+          "Setup B (Bulk flood)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "A control-class flood competes with the setpoints in the same priority class, so many of them are dropped and control falls back to its local droop. A bulk flood rides a lower class and leaves them alone. Engine result: Setup A: 85.8 %; setup B: 0.0 %.",
+        "setups": [
+          {
+            "experiment": "5.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "5.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "fallback_pct_max",
+          "unit": "%",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t2",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "5.2",
+        "prompt": "Under-frequency load shedding (UFLS) disconnects load in stages when the frequency falls. In this lab's model, what does it change?",
+        "options": [
+          "The frequency path, but not the reported energy not served",
+          "Energy not served, but not the frequency",
+          "Both the frequency and the energy not served",
+          "Neither of them"
+        ],
+        "answer": 0,
+        "explanation": "Shedding changes how deep the frequency dips. The research code does not feed the shed load into energy not served, so that figure does not change."
+      },
+      {
+        "id": "s5.2",
+        "slot": "s5.2",
+        "kind": "simulation",
+        "experiment": "5.2",
+        "prompt": "Run experiment 5.2 with setup A (Battery limited to 50 kW) and setup B (Battery limited to 20 kW). Which left more energy not served over the hour?",
+        "options": [
+          "Setup A (Battery limited to 50 kW)",
+          "Setup B (Battery limited to 20 kW)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "Both batteries hold the same energy, but the 20 kW one cannot cover the whole shortfall at once, so more energy goes unserved and some of its charge is never used. Engine result: Setup A: 20.8 kWh; setup B: 27.5 kWh.",
+        "setups": [
+          {
+            "experiment": "5.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "5.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "eens_chosen",
+          "unit": "kWh",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t3",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "5.3",
+        "prompt": "Command authentication proves who sent a breaker command. Which of these does it NOT stop?",
+        "options": [
+          "A forged breaker command from an outsider",
+          "A coordinated surge of IoT-controlled load",
+          "A command sent without any credentials",
+          "A command signed with the wrong key"
+        ],
+        "answer": 1,
+        "explanation": "A demand surge is not a command, so authenticating commands changes nothing about it. Authentication removes forged commands only."
+      },
+      {
+        "id": "s5.3",
+        "slot": "s5.3",
+        "kind": "simulation",
+        "experiment": "5.3",
+        "prompt": "Run experiment 5.3 with setup A (20 % attack) and setup B (30 % attack). In which did the demand attack alone pull the frequency lower?",
+        "options": [
+          "Setup A (20 % attack)",
+          "Setup B (30 % attack)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "A larger share of the load switching on adds more demand than the generators supply, so the frequency falls further. Command authentication does not touch a demand surge. Engine result: Setup A: 56.95 Hz; setup B: 56.02 Hz.",
+        "setups": [
+          {
+            "experiment": "5.3",
+            "setup": "A"
+          },
+          {
+            "experiment": "5.3",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "nadir_demand",
+          "unit": "Hz",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t4",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "5.4",
+        "prompt": "An attacker reprograms a safety instrumented system (SIS) so that it stops tripping, as TRITON did. What protects the SIS from this in the lab?",
+        "options": [
+          "Authenticated programming, which rejects the reprogram",
+          "A stronger traffic flood",
+          "A larger battery",
+          "Under-frequency load shedding"
+        ],
+        "answer": 0,
+        "explanation": "Authenticated programming (the research QMA option) rejects the unauthorised reprogram, so the SIS keeps working."
+      },
+      {
+        "id": "s5.4",
+        "slot": "s5.4",
+        "kind": "simulation",
+        "experiment": "5.4",
+        "prompt": "Run experiment 5.4 with setup A (35 % generation loss) and setup B (10 % generation loss). In which did the island reach the lower frequency when the SIS had been reprogrammed by TRITON?",
+        "options": [
+          "Setup A (35 % generation loss)",
+          "Setup B (10 % generation loss)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "With the SIS reprogrammed the forged command acts unchecked, so the larger loss pulls the frequency further down. A small loss does not collapse the island at all. Engine result: Setup A: 55.45 Hz; setup B: 58.34 Hz.",
+        "setups": [
+          {
+            "experiment": "5.4",
+            "setup": "A"
+          },
+          {
+            "experiment": "5.4",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "nadir_triton",
+          "unit": "Hz",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t1b",
+        "slot": "t1",
+        "kind": "theory",
+        "experiment": "5.1",
+        "prompt": "Secondary setpoints stop arriving at a generator. What does the model do?",
+        "options": [
+          "The generator trips offline at once",
+          "It keeps the last good setpoint for about 2 s, then falls back to local droop control",
+          "It keeps the last setpoint for the rest of the run",
+          "The battery takes over the dispatch"
+        ],
+        "answer": 1,
+        "explanation": "A setpoint that does not arrive on time is dropped. The microgrid holds the last good one for about 2 s and, if no fresh setpoint arrives, falls back to local droop control."
+      },
+      {
+        "id": "s5.1b",
+        "slot": "s5.1",
+        "kind": "simulation",
+        "experiment": "5.1",
+        "prompt": "Run experiment 5.1 with setup A (Control-class flood) and setup B (Bulk flood). At the strongest flood, in which was the busiest link more heavily loaded?",
+        "options": [
+          "Setup A (Control-class flood)",
+          "Setup B (Bulk flood)",
+          "About the same (within rounding)"
+        ],
+        "answer": 2,
+        "explanation": "Both floods put the same traffic on the link, so its load is the same. What differs is which traffic class is hurt, so look at the setpoint results instead.",
+        "setups": [
+          {
+            "experiment": "5.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "5.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "link_load_max",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t2b",
+        "slot": "t2",
+        "kind": "theory",
+        "experiment": "5.2",
+        "prompt": "In the island run of this lab's model, does a larger battery change how far the frequency dips?",
+        "options": [
+          "Yes, the dip is shallower",
+          "Yes, but only when load shedding is off",
+          "No, the battery is not connected to the frequency model, so the two panels are shown separately",
+          "The battery alone sets the frequency"
+        ],
+        "answer": 2,
+        "explanation": "The research code does not couple the battery to the frequency model. That is why experiment 5.2 keeps a battery panel and a frequency panel instead of one joined curve."
+      },
+      {
+        "id": "s5.2b",
+        "slot": "s5.2",
+        "kind": "simulation",
+        "experiment": "5.2",
+        "prompt": "Run experiment 5.2 with setup A (Battery limited to 50 kW) and setup B (Battery limited to 20 kW). Which battery still held energy at the end of the hour?",
+        "options": [
+          "Setup A (Battery limited to 50 kW)",
+          "Setup B (Battery limited to 20 kW)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "The 50 kW battery could deliver its whole charge, the 20 kW one was held back by its power limit and kept some. Power can be the limit, not only energy.",
+        "setups": [
+          {
+            "experiment": "5.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "5.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "final_kwh_chosen",
+          "unit": "kWh",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t3b",
+        "slot": "t3",
+        "kind": "theory",
+        "experiment": "5.3",
+        "prompt": "Why can a demand attack lower the frequency when no breaker is commanded to open?",
+        "options": [
+          "The attack opens breakers somewhere else",
+          "It cuts the telemetry to the controller",
+          "Many devices switch on together and demand more power than the generators supply",
+          "It raises the generators' set speed"
+        ],
+        "answer": 2,
+        "explanation": "Frequency falls when demand is greater than supply. Extra load does that with no command to any breaker."
+      },
+      {
+        "id": "s5.3b",
+        "slot": "s5.3",
+        "kind": "simulation",
+        "experiment": "5.3",
+        "prompt": "Run experiment 5.3 with setup A (20 % attack) and setup B (30 % attack). In the row where the forged command is authenticated, which setup had the lower lowest frequency?",
+        "options": [
+          "Setup A (20 % attack)",
+          "Setup B (30 % attack)",
+          "About the same (within rounding)"
+        ],
+        "answer": 2,
+        "explanation": "Authentication rejects every forged breaker command, so that row stays at the baseline whatever the attack size.",
+        "setups": [
+          {
+            "experiment": "5.3",
+            "setup": "A"
+          },
+          {
+            "experiment": "5.3",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "nadir_command_auth",
+          "unit": "Hz",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "t4b",
+        "slot": "t4",
+        "kind": "theory",
+        "experiment": "5.4",
+        "prompt": "In experiment 5.4 the SIS also sheds load in the run with no attack. What does that tell you?",
+        "options": [
+          "The SIS is broken",
+          "An attack must have started earlier than shown",
+          "The island disturbance alone crosses the SIS thresholds, so compare the collapse results, not the shed count alone",
+          "Shedding always means an attack"
+        ],
+        "answer": 2,
+        "explanation": "In this model the island transient alone crosses the SIS default thresholds, so some of its shedding is not caused by the attack."
+      },
+      {
+        "id": "s5.4b",
+        "slot": "s5.4",
+        "kind": "simulation",
+        "experiment": "5.4",
+        "prompt": "Run experiment 5.4 with setup A (35 % generation loss) and setup B (10 % generation loss). With authenticated SIS programming, in which did the island reach the lower frequency?",
+        "options": [
+          "Setup A (35 % generation loss)",
+          "Setup B (10 % generation loss)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "Authenticated programming rejects TRITON, so the SIS keeps working. The larger loss still pulls the frequency lower, but the island does not collapse.",
+        "setups": [
+          {
+            "experiment": "5.4",
+            "setup": "A"
+          },
+          {
+            "experiment": "5.4",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "nadir_authenticated",
+          "unit": "Hz",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      }
+    ]
+  }
+}

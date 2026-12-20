@@ -1,0 +1,28 @@
+#!/bin/bash
+# Launcher for Lab 5: finds the distribution folder (the one holding run_lab.sh)
+# by walking up from this .app, then opens Terminal running run_lab5.sh there.
+# Set DRY_RUN=1 to print the osascript command instead of running it.
+SELF="${BASH_SOURCE[0]}"
+DIR="$(cd "$(dirname "$SELF")" && pwd -P)"
+ROOT=""
+CUR="$DIR"
+while [ "$CUR" != "/" ] && [ -n "$CUR" ]; do
+  # Also check the folder beside an .app sitting in this directory.
+  if [ -f "$CUR/run_lab.sh" ]; then ROOT="$CUR"; break; fi
+  CUR="$(dirname "$CUR")"
+done
+if [ -z "$ROOT" ]; then
+  osascript -e 'display dialog "Could not find run_lab.sh. Keep this app inside the lab folder (or next to run_lab.sh)." buttons {"OK"} with icon stop' >/dev/null 2>&1
+  echo "run_lab.sh not found above $DIR" >&2
+  exit 1
+fi
+# Quote the path for the shell, then escape for AppleScript string syntax.
+CMD="cd $(printf '%q' "$ROOT") && ./run_lab5.sh"
+ASCMD="${CMD//\\/\\\\}"
+ASCMD="${ASCMD//\"/\\\"}"
+if [ -n "$DRY_RUN" ]; then
+  echo "ROOT=$ROOT"
+  echo "osascript -e 'tell application \"Terminal\" to do script \"$ASCMD\"' -e 'tell application \"Terminal\" to activate'"
+  exit 0
+fi
+osascript -e "tell application \"Terminal\" to do script \"$ASCMD\"" -e 'tell application "Terminal" to activate'

@@ -1,0 +1,190 @@
+{
+ "labs": {
+  "capstone": {
+   "content_version": "1.0.0",
+   "quiz": {
+    "digest": "89df90bc41ea5d1580a2aea25944073794da4e4b12ddc1a2a800af59cceea5b2",
+    "pass_pct": 70,
+    "version": 2
+   },
+   "stages": [
+    {
+     "digest": "1157cf6654e61f91bdfada3e60e49cc22234f3dd4bfe9be8b2a82c8e9d1722eb",
+     "id": "C.1",
+     "sequence": "02f4f6e1c6233f9ab92ccb14a75d2336e2ed13a3409caea6be5ef859c4bf3d2e"
+    },
+    {
+     "digest": "4ce18f6fc897a4a0ea69926632df3956553ee54b10c62ab252e51cbb552067ad",
+     "id": "C.2",
+     "sequence": "cf78861ef76b452c39744d8efd6b1a2cd5b98510ef701f88082ceb12d2618722"
+    },
+    {
+     "digest": "7a5d8519d6d6e75ea90ce819e6ca8814e602f250b110b87aa22a217da71a823c",
+     "id": "C.3",
+     "sequence": "2758862f073ef3e3bb2e1a0387682eb2bc7206d5551bbe5fbd7c4720396a7949"
+    },
+    {
+     "digest": "3f1ce771aafaf270a1a45f44d1cdae2caba24550afedfdbb6039f981a67677b8",
+     "id": "C.4",
+     "sequence": "ea36327ef6efe9b6df0330cea615f0f1237ffef0422befcb37c0b3449a800a6a"
+    }
+   ]
+  },
+  "lab1": {
+   "content_version": "3.1.0",
+   "quiz": {
+    "digest": "47b9af5bec8d4c475df6969d58c25ca1d19a6e662882df59d04812fa6e89c088",
+    "pass_pct": 70,
+    "version": 2
+   },
+   "stages": [
+    {
+     "digest": "71dfb7dcdd9a63de850e25b8ea5f4c2b055a7557b2ad8770581c7314d0737fb5",
+     "id": "1.1",
+     "sequence": "c3ca0b9f77081e01a2bdcd269806043fc805c661710ca619568fad4bb2b5a2cd"
+    },
+    {
+     "digest": "ba41d5387e62dd7faa7b953761397e4c9b71acde293893cfab776220166318ab",
+     "id": "1.2",
+     "sequence": "4f571dda49aa570293cf1c6240881278aa9f788104f1c1df8bbfb09c0c9acb99"
+    },
+    {
+     "digest": "d9193232fa22b9a8548260f95d0e2646035f72adffe252ffdee3ceaf781d222c",
+     "id": "1.3",
+     "sequence": "f1f9eda0418dc07b8b47790783e230dc4182363b8dad10a053a27e7c3c4baa44"
+    },
+    {
+     "digest": "ccbd1d3837eac093b779586a3c0da66401a768fdf824a2fef5d2ec96c0151f47",
+     "id": "1.4",
+     "sequence": "081885730036ae15dda665fa43a9d5b8183712670aad4acdc6341bafc1ded727"
+    },
+    {
+     "digest": "5f36de259e96b35c11d332d0eb17e1ebeb0f5b19c54058b827a8371316a19c02",
+     "id": "1.5",
+     "sequence": "c716eb62dd04ab4ef7b28a05db0d57609981073228396a05dc348fde2c183bd3"
+    }
+   ]
+  },
+  "lab2": {
+   "content_version": "3.1.0",
+   "quiz": {
+    "digest": "c3e1bc65a8500d9186e75e0795f290ee8760cc6690bb77e812b8ad68ad3e011e",
+    "pass_pct": 70,
+    "version": 2
+   },
+   "stages": [
+    {
+     "digest": "668f48a11cceeffaf7b75c39b025ea4269b614a5991cb4e04267cdb063d0552d",
+     "id": "2.1",
+     "sequence": "bc2aef3a40d526985d863442a370a896fc3a3b339fc25775d7a7e0f4628cd1a9"
+    },
+    {
+     "digest": "bfc1a8d445d2c71095606738c30a07d4559ae073cb04e8f1cf36cfab9c3f4b64",
+     "id": "2.2",
+     "sequence": "69ed71bcb8b0d846db1b66f0645a70650ff01b0add09a4f79fb28a8d9b5c3604"
+    },
+    {
+     "digest": "1207fce7bbb8082c849162577cbd97b648399718dca9cc88c91ba6e3ca9dfc4d",
+     "id": "2.3",
+     "sequence": "4c4cb632e366cf2145cd8d32b6c94c2b8cacf0b865db6382c3d073ff13ec2430"
+    }
+   ]
+  },
+  "lab3": {
+   "content_version": "3.1.0",
+   "quiz": {
+    "digest": "9fbb1b4f68dcc3973e7ef826e0e08452042074051956b3094d4b50072b96fcd5",
+    "pass_pct": 70,
+    "version": 2
+   },
+   "stages": [
+    {
+     "digest": "b0b53d6ff2bce163de24fe6b6e9594934782e354dbe9f6d7287e09afc4880187",
+     "id": "3.1",
+     "sequence": "c6f92c0297fe1f71360b9e9a2b63441c90a94bd6cf1fdb1764781bb61e5e7ea8"
+    },
+    {
+     "digest": "5debd2edc7547f2cd1e4d07b0ba59a9516c4da50bf071fe73732b6eab7698521",
+     "id": "3.2",
+     "sequence": "db65e15ec7ab526c30df46f5057f1747728f1d9c4bdbf7e8eaa04301be671253"
+    },
+    {
+     "digest": "065deb3a140dc4f3f46e42436996f6ccb78deda642f8f593e0faebc175e38ef1",
+     "id": "3.3",
+     "sequence": "993d3f5e5b05217c7dc1dd85500109749a8ccc0d2dd2a532d1465bf688c7feb3"
+    },
+    {
+     "digest": "439faa499a200758e8b24893cec08e137e542afda951f063ca4e28b274dadd9f",
+     "id": "3.4",
+     "sequence": "320b5dc1feb387642b8ead7914d7f01f77d3062747cee86cc751fd1677d626ef"
+    }
+   ]
+  },
+  "lab4": {
+   "content_version": "3.1.0",
+   "quiz": {
+    "digest": "ba26c21fdf9800dc313a3a4a7256d80561293e6dc88bc6980e7bbff25d7ec82d",
+    "pass_pct": 70,
+    "version": 2
+   },
+   "stages": [
+    {
+     "digest": "fbe61a192825980d521518dea4518f7bbb3e986f4813185bbc2528b99689f84d",
+     "id": "4.1",
+     "sequence": "0983a45e1bfd860a7a539a57f213de96a4e7ea94425d366828f2c6d691b50947"
+    },
+    {
+     "digest": "1cd87fde81a7f0f4d0f17bcd3e1f56effa8385d04c480dd3fab91c1b7c1c334c",
+     "id": "4.2",
+     "sequence": "614362dd97ba13c958eb9968d187a034fbb9c6db1831009dc4b0934147a77c9d"
+    },
+    {
+     "digest": "1a89bf2d447bdbfa502c95dec966645882b3ebaaddd4011a62f824c7cb2db504",
+     "id": "4.3",
+     "sequence": "9bd5b431677ccb99f6d22b8c5ef49029aaf628f7235a6d5cba1a5ffe3e689c4a"
+    },
+    {
+     "digest": "e1f897f0b635662f8854e5f1cef1191a246e52701a1c80d07238e03f16ede7c8",
+     "id": "4.6",
+     "sequence": "a1387827294bd9b5f04b5a86abf5d5072345d10fb8ac533e35f56ae4313753ae"
+    },
+    {
+     "digest": "661b65d8280507242543988c81168ac0be752e4c89a14cabc9e7feb983d04eae",
+     "id": "4.7",
+     "sequence": "abe69ae13b4bb3e1b19bfae2fc65dadc7b3e135ce37fe38f3315db933a9f0f2d"
+    }
+   ]
+  },
+  "lab5": {
+   "content_version": "3.1.0",
+   "quiz": {
+    "digest": "3795c547fa160230bd23ee6b67f179f7a2667db5a8daaa502b7592111c1a26e8",
+    "pass_pct": 70,
+    "version": 2
+   },
+   "stages": [
+    {
+     "digest": "fbcc728a46d1368c42afa0d26ad70601a318e8f922c6c0eda11aeef2ac7df4ef",
+     "id": "5.1",
+     "sequence": "d033c5cca28b538ad9d4d622e2cd7b7d4a2bc8739f5504822f8dbab712d443a7"
+    },
+    {
+     "digest": "c8cddadf123ce69a1d3901f479bb5dbf16155f7d60f632f3890fd26f83338df7",
+     "id": "5.2",
+     "sequence": "b95826335849641ee509df88a6ef1fc7c1f5960c76dfcc50b485244d23359f86"
+    },
+    {
+     "digest": "3ac5167ac3be227e844c755311f5df387e5e09c5e26a95ae5b8a97adb17a5887",
+     "id": "5.3",
+     "sequence": "445b247306938b1c345cbbce08feb3332ef905a7f587a9529928ca4f4a395ba1"
+    },
+    {
+     "digest": "6e314fdc3a72b34ed02c1ebfb0bdaf58de76109e050314780f473c218b236645",
+     "id": "5.4",
+     "sequence": "94b994c523b471f4f9aedbd02afb8ddb16116f5be3b377e7ace460ab0b78fcb0"
+    }
+   ]
+  }
+ },
+ "schema": "assessment-manifest-v1"
+}

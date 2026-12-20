@@ -1,0 +1,820 @@
+{
+  "pack_schema": 3,
+  "curriculum_id": "edu-lab-v1",
+  "lab": "capstone",
+  "title": "Capstone: Microgrid incident review",
+  "content_version": "1.0.0",
+  "order": 6,
+  "background": {
+    "image": null
+  },
+  "intro": "A microgrid incident raises four connected questions. First compare its physical response to a generation loss. Then examine control-link delivery, the modeled availability of secret key under noise, and the limits of command signatures. Run each stage's A and B setups and record what its own metric shows. These four simulations are independent; use their results together to reason about the incident, but no result is passed into a later run.",
+  "experiments": [
+    {
+      "id": "C.1",
+      "title": "Physical response to a generation loss",
+      "status": "ready",
+      "engine_experiment": "lab.power.freq_event",
+      "lesson_id": "lab1",
+      "question": "How does the same generation loss affect island frequency at midday and overnight?",
+      "params": [
+        {
+          "name": "event",
+          "label": "Fault",
+          "type": "choice",
+          "choices": [
+            "lose generation",
+            "load surge"
+          ],
+          "default": "lose generation"
+        },
+        {
+          "name": "hour",
+          "label": "Time of day",
+          "type": "number",
+          "min": 0,
+          "max": 23.75,
+          "step": 0.25,
+          "decimals": 2,
+          "default": 13,
+          "unit": "h",
+          "ui_control": "slider",
+          "tick": 0.25
+        },
+        {
+          "name": "weather",
+          "label": "Weather",
+          "type": "choice",
+          "choices": [
+            "clear",
+            "partly cloudy",
+            "overcast"
+          ],
+          "default": "clear"
+        },
+        {
+          "name": "size_kw",
+          "label": "Fault size",
+          "type": "number",
+          "min": 1,
+          "max": 1000,
+          "step": 1,
+          "decimals": 0,
+          "default": 20,
+          "unit": "kW",
+          "ui_control": "slider",
+          "tick": 5
+        },
+        {
+          "name": "solar_kw",
+          "label": "Solar array",
+          "type": "number",
+          "min": 0,
+          "max": 2000,
+          "step": 50,
+          "decimals": 0,
+          "default": 250,
+          "unit": "kW"
+        },
+        {
+          "name": "smr_kw",
+          "label": "Nuclear unit (SMR)",
+          "type": "number",
+          "min": 0,
+          "max": 2000,
+          "step": 50,
+          "decimals": 0,
+          "default": 100,
+          "unit": "kW"
+        },
+        {
+          "name": "load_kw",
+          "label": "Demand",
+          "type": "number",
+          "min": 50,
+          "max": 3000,
+          "step": 50,
+          "decimals": 0,
+          "default": 400,
+          "unit": "kW"
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "Incident review. {event} at {hour:.2f} h: solar was {pv_kw:.0f} kW ({pv_share_pct:.0f}% of demand). Frequency fell to {nadir_hz:.2f} Hz (island collapsed: {collapsed}; solar inverters tripped: {der_tripped}). At 02:00, with no sun: {night_nadir_hz:.2f} Hz (collapsed: {night_collapsed}). Near thresholds this model can switch abruptly between outcomes. Compare setups A and B, then write one sentence connecting the finding to the incident. This stage is an interpretation of its own separate run, not a simulated chain of cause and effect.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Fault at 13:00",
+            "setup": {
+              "params": {
+                "event": "lose generation",
+                "hour": 13,
+                "weather": "clear",
+                "size_kw": 100,
+                "solar_kw": 250,
+                "smr_kw": 100,
+                "load_kw": 400
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Same fault at 02:00",
+            "setup": {
+              "params": {
+                "event": "lose generation",
+                "hour": 2,
+                "weather": "clear",
+                "size_kw": 100,
+                "solar_kw": 250,
+                "smr_kw": 100,
+                "load_kw": 400
+              },
+              "seed": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "C.2",
+      "title": "Control link under a burst",
+      "status": "ready",
+      "engine_experiment": "lab.net.burst",
+      "lesson_id": "lab2",
+      "preset_version": "1",
+      "requires_engine_features": [
+        "network_trace_v1",
+        "network_topology_v2",
+        "network_topology_v3"
+      ],
+      "requires_window_features": [
+        "network_canvas_v1",
+        "network_topology_v3"
+      ],
+      "question": "How does bottleneck speed change delivery of the incident's control requests?",
+      "params": [
+        {
+          "name": "burst_count",
+          "label": "Requests in the burst",
+          "type": "int",
+          "min": 1,
+          "max": 250,
+          "step": 1,
+          "default": 150,
+          "ui_control": "slider",
+          "tick": 1
+        },
+        {
+          "name": "interval_ms",
+          "label": "Time between requests",
+          "type": "int",
+          "min": 1,
+          "max": 20,
+          "step": 1,
+          "default": 1,
+          "unit": "ms",
+          "ui_control": "slider",
+          "tick": 1
+        },
+        {
+          "name": "bottleneck_kbps",
+          "label": "Last link speed",
+          "type": "int",
+          "min": 10,
+          "max": 1000,
+          "step": 10,
+          "default": 100,
+          "unit": "kbit/s",
+          "help": "The speed of the last cable into the To device.",
+          "ui_control": "slider",
+          "tick": 10
+        },
+        {
+          "name": "propagation_ms",
+          "label": "Delay per link",
+          "type": "int",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "default": 2,
+          "unit": "ms"
+        },
+        {
+          "name": "topology",
+          "label": "Network",
+          "type": "choice",
+          "choices": [
+            "star",
+            "ring",
+            "partial_mesh",
+            "hierarchy",
+            "meshed_backbone"
+          ],
+          "default": "star",
+          "choice_labels": {
+            "star": "Star",
+            "ring": "Ring",
+            "partial_mesh": "Partial mesh",
+            "hierarchy": "Hierarchical",
+            "meshed_backbone": "Meshed backbone"
+          }
+        },
+        {
+          "name": "failure",
+          "label": "Failure",
+          "type": "choice",
+          "choices": [
+            "none",
+            "route_cable",
+            "route_device"
+          ],
+          "default": "none",
+          "choice_labels": {
+            "none": "None",
+            "route_cable": "Route cable",
+            "route_device": "Route device"
+          }
+        },
+        {
+          "name": "failure_timing",
+          "label": "Failure time",
+          "type": "choice",
+          "choices": [
+            "before_run",
+            "during_run"
+          ],
+          "default": "before_run",
+          "choice_labels": {
+            "before_run": "Before the run",
+            "during_run": "During the run"
+          }
+        },
+        {
+          "name": "failure_time_ms",
+          "label": "At",
+          "type": "int",
+          "min": 0,
+          "max": 5000,
+          "step": 1,
+          "default": 50,
+          "unit": "ms"
+        },
+        {
+          "name": "traffic_set",
+          "label": "Devices",
+          "type": "choice",
+          "choices": [
+            "common_endpoints",
+            "expanded_hierarchy"
+          ],
+          "default": "common_endpoints",
+          "choice_labels": {
+            "common_endpoints": "Smaller network",
+            "expanded_hierarchy": "Larger network"
+          }
+        },
+        {
+          "name": "source_device",
+          "label": "From",
+          "type": "choice",
+          "choices": [
+            "control",
+            "rtu",
+            "relay",
+            "rtu2",
+            "relay2"
+          ],
+          "default": "control",
+          "choice_labels": {
+            "control": "Control centre",
+            "rtu": "RTU",
+            "relay": "Protection relay",
+            "rtu2": "RTU 2",
+            "relay2": "Protection relay 2"
+          }
+        },
+        {
+          "name": "destination_device",
+          "label": "To",
+          "type": "choice",
+          "choices": [
+            "rtu",
+            "control",
+            "relay",
+            "rtu2",
+            "relay2"
+          ],
+          "default": "rtu",
+          "choice_labels": {
+            "control": "Control centre",
+            "rtu": "RTU",
+            "relay": "Protection relay",
+            "rtu2": "RTU 2",
+            "relay2": "Protection relay 2"
+          }
+        }
+      ],
+      "seed": {
+        "default": 0,
+        "editable": false
+      },
+      "summary_no_frame": "Incident review. {burst_count} Modbus requests were planned, but none was sent because {no_frame_reason}. Nothing crossed a cable, so no queue formed and no frame was dropped. Compare setups A and B, then write one sentence connecting the finding to the incident. This stage is an interpretation of its own separate run, not a simulated chain of cause and effect.",
+      "summary_endpoints": "Incident review. {burst_count} Modbus requests, one every {interval_ms} ms, from {source_text} to {destination_text}, through a {bottleneck_kbps} kbit/s link into {destination_text}: the queue there peaked at {peak_waiting} of 100 waiting frames and {drops_total} frames were dropped ({drops_bottleneck} on that link, {drops_elsewhere} elsewhere; first drop {first_drop_text}). {complete} transactions completed and {incomplete} got no answer. Round trip: mean {mean_rtt_text}, worst {max_rtt_text}. Each request takes {request_service_ms:.2f} ms to send on the slow link. Compare setups A and B, then write one sentence connecting the finding to the incident. This stage is an interpretation of its own separate run, not a simulated chain of cause and effect.",
+      "summary": "Incident review. {burst_count} Modbus requests, one every {interval_ms} ms, through a {bottleneck_kbps} kbit/s last link: the queue there peaked at {peak_waiting} of 100 waiting frames and {drops_total} frames were dropped ({drops_bottleneck} on that link, {drops_elsewhere} elsewhere; first drop {first_drop_text}). {complete} transactions completed and {incomplete} got no answer. Round trip: mean {mean_rtt_text}, worst {max_rtt_text}. Each request takes {request_service_ms:.2f} ms to send on the slow link. Compare setups A and B, then write one sentence connecting the finding to the incident. This stage is an interpretation of its own separate run, not a simulated chain of cause and effect.",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Slow link",
+            "setup": {
+              "params": {
+                "burst_count": 150,
+                "interval_ms": 1,
+                "bottleneck_kbps": 100,
+                "propagation_ms": 2,
+                "topology": "star",
+                "failure": "none",
+                "traffic_set": "common_endpoints"
+              },
+              "seed": 0
+            }
+          },
+          {
+            "id": "B",
+            "label": "Ten times faster link",
+            "setup": {
+              "params": {
+                "burst_count": 150,
+                "interval_ms": 1,
+                "bottleneck_kbps": 1000,
+                "propagation_ms": 2,
+                "topology": "star",
+                "failure": "none",
+                "traffic_set": "common_endpoints"
+              },
+              "seed": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "C.3",
+      "title": "Key rate under noise",
+      "status": "ready",
+      "engine_experiment": "lab.qkd.qber_scan",
+      "lesson_id": "lab3",
+      "question": "What happens to the modeled BB84 key fraction as the scanned error range grows?",
+      "params": [
+        {
+          "name": "protocol",
+          "label": "Protocol",
+          "type": "choice",
+          "choices_from": "protocols",
+          "default": "bb84"
+        },
+        {
+          "name": "max_qber_pct",
+          "label": "Scan error rates up to",
+          "type": "number",
+          "min": 5,
+          "max": 25,
+          "step": 1,
+          "default": 14,
+          "unit": "%"
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "Incident review. In this model, {protocol_upper} key runs out at about {zero_qber_pct:.1f}% error. The dashed line is the protocol's cited tolerable error rate, {cited_limit_pct:.1f}%. The two can differ: the curve is this model's calculated rate, the dashed line is a cited limit. Compare setups A and B, then write one sentence connecting the finding to the incident. This stage is an interpretation of its own separate run, not a simulated chain of cause and effect.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Up to 5 % error",
+            "setup": {
+              "params": {
+                "protocol": "bb84",
+                "max_qber_pct": 5
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Up to 25 % error",
+            "setup": {
+              "params": {
+                "protocol": "bb84",
+                "max_qber_pct": 25
+              },
+              "seed": 7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "C.4",
+      "title": "Forged commands and valid signers",
+      "status": "ready",
+      "engine_experiment": "lab.sec.forged_command",
+      "lesson_id": "lab4",
+      "question": "When does QDS reject a forgery, and what can a credentialed insider still do?",
+      "params": [
+        {
+          "name": "insider",
+          "label": "Insider",
+          "type": "choice",
+          "choices": [
+            "legacy",
+            "campaign"
+          ],
+          "default": "legacy"
+        },
+        {
+          "name": "defense",
+          "label": "Defense",
+          "type": "choice",
+          "choices": [
+            "classical",
+            "qds"
+          ],
+          "default": "qds"
+        },
+        {
+          "name": "topology",
+          "label": "Network",
+          "type": "choice",
+          "choices": [
+            "star",
+            "ring",
+            "partial_mesh",
+            "hierarchy",
+            "meshed_backbone"
+          ],
+          "default": "star",
+          "choice_labels": {
+            "star": "Star",
+            "ring": "Ring",
+            "partial_mesh": "Partial mesh",
+            "hierarchy": "Hierarchical",
+            "meshed_backbone": "Meshed backbone"
+          },
+          "help": "Network layout only; this model still uses logical links. The picture changes; the results do not."
+        },
+        {
+          "name": "traffic_set",
+          "label": "Devices",
+          "type": "choice",
+          "choices": [
+            "common_endpoints",
+            "expanded_hierarchy"
+          ],
+          "default": "common_endpoints",
+          "choice_labels": {
+            "common_endpoints": "Smaller network",
+            "expanded_hierarchy": "Larger network"
+          },
+          "help": "The Larger network is available in the Hierarchical and Meshed backbone networks."
+        },
+        {
+          "name": "attacker_site",
+          "label": "Attacker on",
+          "type": "choice",
+          "choices": [
+            "switch",
+            "control:switch",
+            "switch:rtu",
+            "switch:relay",
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "control:s1",
+            "rtu:s3",
+            "relay:s4",
+            "s1:s2",
+            "s2:s3",
+            "s3:s4",
+            "s4:s1",
+            "rtu:s4",
+            "relay:s3",
+            "s1:s3",
+            "s2:s4",
+            "core",
+            "control:core",
+            "core:gw1",
+            "core:gw2",
+            "gw1:rtu",
+            "gw1:rtu2",
+            "gw2:relay",
+            "gw2:relay2",
+            "s5",
+            "s6",
+            "control:s2",
+            "s3:s5",
+            "s4:s5",
+            "s4:s6",
+            "s5:s6",
+            "s5:rtu",
+            "s5:rtu2",
+            "s6:relay",
+            "s6:relay2"
+          ],
+          "default": "switch",
+          "choice_labels": {
+            "switch": "Switch",
+            "control:switch": "Cable: Control centre to Switch",
+            "switch:rtu": "Cable: Switch to RTU",
+            "switch:relay": "Cable: Switch to Protection relay",
+            "s1": "Switch 1",
+            "s2": "Switch 2",
+            "s3": "Switch 3",
+            "s4": "Switch 4",
+            "control:s1": "Cable: Control centre to Switch 1",
+            "rtu:s3": "Cable: RTU to Switch 3",
+            "relay:s4": "Cable: Protection relay to Switch 4",
+            "s1:s2": "Cable: Switch 1 to Switch 2",
+            "s2:s3": "Cable: Switch 2 to Switch 3",
+            "s3:s4": "Cable: Switch 3 to Switch 4",
+            "s4:s1": "Cable: Switch 4 to Switch 1",
+            "rtu:s4": "Cable: RTU to Switch 4",
+            "relay:s3": "Cable: Protection relay to Switch 3",
+            "s1:s3": "Cable: Switch 1 to Switch 3",
+            "s2:s4": "Cable: Switch 2 to Switch 4",
+            "core": "Core switch",
+            "control:core": "Cable: Control centre to Core switch",
+            "core:gw1": "Cable: Core switch to Gateway 1",
+            "core:gw2": "Cable: Core switch to Gateway 2",
+            "gw1:rtu": "Cable: Gateway 1 to RTU",
+            "gw1:rtu2": "Cable: Gateway 1 to RTU 2",
+            "gw2:relay": "Cable: Gateway 2 to Protection relay",
+            "gw2:relay2": "Cable: Gateway 2 to Protection relay 2",
+            "s5": "Switch 5",
+            "s6": "Switch 6",
+            "control:s2": "Cable: Control centre to Switch 2",
+            "s3:s5": "Cable: Switch 3 to Switch 5",
+            "s4:s5": "Cable: Switch 4 to Switch 5",
+            "s4:s6": "Cable: Switch 4 to Switch 6",
+            "s5:s6": "Cable: Switch 5 to Switch 6",
+            "s5:rtu": "Cable: Switch 5 to RTU",
+            "s5:rtu2": "Cable: Switch 5 to RTU 2",
+            "s6:relay": "Cable: Switch 6 to Protection relay",
+            "s6:relay2": "Cable: Switch 6 to Protection relay 2"
+          },
+          "help": "Network layout only; this model still uses logical links. The marker shows a chosen switch or cable on the picture; it does not change the results."
+        }
+      ],
+      "seed": {
+        "default": 7,
+        "editable": true
+      },
+      "summary": "Incident review. {insider} insider, {defense_label}: energy not served is {eens_healthy:.2f} kWh when healthy, {eens_attacked:.2f} when attacked with no defense, and {eens_defended:.2f} when attacked with the defense. The defense admitted {real_admitted}% of real commands and {forged_admitted}% of forged ones (with no defense: {forged_none}%). Harm stopped: {harm_stopped}. {reading} Compare setups A and B, then write one sentence connecting the finding to the incident. This stage is an interpretation of its own separate run, not a simulated chain of cause and effect.",
+      "preset_version": "1",
+      "activity": {
+        "version": 2,
+        "setups": [
+          {
+            "id": "A",
+            "label": "Legacy insider, QDS",
+            "setup": {
+              "params": {
+                "insider": "legacy",
+                "defense": "qds",
+                "topology": "star",
+                "traffic_set": "common_endpoints",
+                "attacker_site": "switch"
+              },
+              "seed": 7
+            }
+          },
+          {
+            "id": "B",
+            "label": "Credentialed insider, QDS",
+            "setup": {
+              "params": {
+                "insider": "campaign",
+                "defense": "qds",
+                "topology": "star",
+                "traffic_set": "common_endpoints",
+                "attacker_site": "switch"
+              },
+              "seed": 7
+            }
+          }
+        ]
+      },
+      "requires_window_features": [
+        "security_visual_v1"
+      ]
+    }
+  ],
+  "quiz": {
+    "version": 2,
+    "pass_pct": 70,
+    "questions": [
+      {
+        "id": "ct1",
+        "slot": "ct1",
+        "kind": "theory",
+        "experiment": "C.1",
+        "prompt": "The 13:00 generation-loss run dips further than the 02:00 run. Which model feature helps explain the difference?",
+        "options": [
+          "The network run feeds its packet drops into the frequency solver",
+          "Solar contributes power at 13:00 but is grid following and adds no inertia",
+          "The QKD scan supplies more spinning reserve at 13:00",
+          "A signed command increases generator inertia"
+        ],
+        "answer": 1,
+        "explanation": "The same loss meets a different supply mix at the two hours. This model treats solar as grid following, so it supplies power without adding inertia. The other stages do not feed this solver."
+      },
+      {
+        "id": "cs1",
+        "slot": "cs1",
+        "kind": "simulation",
+        "experiment": "C.1",
+        "prompt": "For the incident's 100 kW generation loss, run setup A at 13:00 and setup B at 02:00. Which run reaches the lower frequency nadir?",
+        "options": [
+          "Setup A (Fault at 13:00)",
+          "Setup B (Same fault at 02:00)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "The modeled midday response dips further: A reaches 56.17 Hz and B 57.73 Hz. These are two independent frequency runs, with no packet or key-rate input.",
+        "setups": [
+          {
+            "experiment": "C.1",
+            "setup": "A"
+          },
+          {
+            "experiment": "C.1",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "nadir_hz",
+          "unit": "Hz",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "ct2",
+        "slot": "ct2",
+        "kind": "theory",
+        "experiment": "C.2",
+        "prompt": "The faster control link drops no frames in C.2. What does that tell you about whether a delivered command is safe?",
+        "options": [
+          "Every delivered command has passed QDS verification",
+          "The link has also supplied the keys used by C.4",
+          "Packet delivery alone says nothing about the command's authorization or safety",
+          "The C.1 nadir must now improve"
+        ],
+        "answer": 2,
+        "explanation": "C.2 models network delivery. It does not validate command intent or feed another Capstone run. A delivered message can still carry a harmful command."
+      },
+      {
+        "id": "cs2",
+        "slot": "cs2",
+        "kind": "simulation",
+        "experiment": "C.2",
+        "prompt": "The control link carries 150 Modbus requests one millisecond apart. Compare setup A's 100 kbit/s link with setup B's 1000 kbit/s link. Which drops more frames?",
+        "options": [
+          "Setup A (Slow link)",
+          "Setup B (Ten times faster link)",
+          "About the same (within rounding)"
+        ],
+        "answer": 0,
+        "explanation": "The fixed engine setups report 21 dropped frames at 100 kbit/s and none at 1000 kbit/s. This measures delivery in C.2, not physical frequency or command validity.",
+        "setups": [
+          {
+            "experiment": "C.2",
+            "setup": "A"
+          },
+          {
+            "experiment": "C.2",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "drops_total",
+          "unit": "frames",
+          "direction": "higher",
+          "abs_tol": 0,
+          "rel_tol": 0
+        }
+      },
+      {
+        "id": "ct3",
+        "slot": "ct3",
+        "kind": "theory",
+        "experiment": "C.3",
+        "prompt": "The BB84 scan ends at zero modeled secret key per sifted bit at 25% error. What may you infer about the C.4 defense run?",
+        "options": [
+          "C.4 automatically receives zero keys and disables QDS",
+          "C.4 is an independent run with its own idealized key supply, so this scan does not change it",
+          "C.2 retransmits enough frames to restore the secret fraction",
+          "A zero secret fraction proves every command is safe"
+        ],
+        "answer": 1,
+        "explanation": "C.3 is an analytic key-rate scan, not a key-provisioning step. C.4 assumes an idealized key supply and does not consume C.3's output."
+      },
+      {
+        "id": "cs3",
+        "slot": "cs3",
+        "kind": "simulation",
+        "experiment": "C.3",
+        "prompt": "For the incident review, compare BB84 scans ending at 5% error (A) and 25% error (B). Which final point has less secret key per sifted bit?",
+        "options": [
+          "Setup A (Up to 5 % error)",
+          "Setup B (Up to 25 % error)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "The final model values are about 0.381 for A and 0 for B. That is a per-sifted-bit rate result, not a count of keys delivered to C.4.",
+        "setups": [
+          {
+            "experiment": "C.3",
+            "setup": "A"
+          },
+          {
+            "experiment": "C.3",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "last_value",
+          "unit": "key bits per sifted bit",
+          "direction": "lower",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      },
+      {
+        "id": "ct4",
+        "slot": "ct4",
+        "kind": "theory",
+        "experiment": "C.4",
+        "prompt": "QDS rejects a legacy insider's forgeries but admits many from an insider holding a valid signing key. Which conclusion fits these runs?",
+        "options": [
+          "A signature by itself proves the requested action is harmless",
+          "A faster network link makes a stolen key invalid",
+          "The physical nadir determines who may sign",
+          "A valid signature identifies a signer but does not establish that the command is safe"
+        ],
+        "answer": 3,
+        "explanation": "The credentialed insider signs validly, so authentication alone can admit a harmful command. Command safety needs a separate policy or authorization decision."
+      },
+      {
+        "id": "cs4",
+        "slot": "cs4",
+        "kind": "simulation",
+        "experiment": "C.4",
+        "prompt": "Keep QDS on and compare the legacy insider (A) with the credentialed insider (B). Which setup admits a larger share of forged commands?",
+        "options": [
+          "Setup A (Legacy insider, QDS)",
+          "Setup B (Credentialed insider, QDS)",
+          "About the same (within rounding)"
+        ],
+        "answer": 1,
+        "explanation": "The fixed runs admit 0% in A and 93.8% in B. Signing rejects a sender without a key, but a valid credential does not make an insider's action safe.",
+        "setups": [
+          {
+            "experiment": "C.4",
+            "setup": "A"
+          },
+          {
+            "experiment": "C.4",
+            "setup": "B"
+          }
+        ],
+        "derive": {
+          "kind": "metric_relation",
+          "metric": "forged_admitted",
+          "unit": "%",
+          "direction": "higher",
+          "abs_tol": 0.001,
+          "rel_tol": 1e-06
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+ "pdf": "lab4.pdf",
+ "sha256": "0eb983a0c7b030dab6ec9776192baa11b844c9608010a32c78aa5b3856d86f17",
+ "pages": 14,
+ "width_px": 1600,
+ "slides": [
+  {
+   "page": 1,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                  BACKGROUND LECTURE\n\n\n\n\n01 Security is a control-system question\n1.    An attacker can change commands, impersonate a source or delay useful traffic. The result\n      may affect energy service and coordinated operation.\n2.    A defense must be evaluated against a specific attacker capability and a physical objective.\n3.    Before this lab: distinguish authentication from authorization, read four matched\n      comparison arms, and assess fallback under flooding.\n\n\n\n\nQuestion: which harm is the defense intended to prevent?\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                        1 / 14"
+  },
+  {
+   "page": 2,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                     EXPERIMENTS 4.1 / 4.2\n\n\n\n\n02 State the threat model first\n1.    Specify the attacker’s access: network reach, claimed identity, message contents, timing and\n      possessed keys.\n2.    A network attacker without a signing key differs from an insider with valid signing\n      credentials.\n3.    Also state what remains trusted: verifiers, honest approvers, local controllers and key\n      distribution.\n\n\n\n\n4.1 / 4.2: “attacker present” is not a complete experimental condition.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                             2 / 14"
+  },
+  {
+   "page": 3,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                                    EXPERIMENT 4.1\n\n\n\n\n03 Four arms separate attack and defense effects\n  Matched arm                                                              What it isolates\n\n  Healthy / undefended                                                     Ordinary service\n\n  Attacked / undefended                                                    Attack exposure\n\n  Healthy / defended                                                       Defense overhead\n\n  Attacked / defended                                                      Protection and service\n\nUse the same seed and legitimate workload across the matched arms. Check both harmful commands\nand honest service.\n\nA defense that blocks every command can look secure but provide no service.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                                      3 / 14"
+  },
+  {
+   "page": 4,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                                                       FOUNDATION\n\n\n\n\n04 Identity, integrity, freshness, permission\n  Check                                                                    Question it answers\n\n  Authentication / integrity                                               Valid producer? Protected content intact?\n\n  Freshness                                                                New and timely, rather than replayed?\n\n  Authorization                                                            May this source perform this action?\n\nA signature can verify while an action exceeds the source’s permitted authority.\n\n\n\n\nA valid signature is not approval for every possible command.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                                                     4 / 14"
+  },
+  {
+   "page": 5,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                  IMPORTANT MODEL LIMIT\n\n\n\n\n05 Current baseline: a marker, not a signature\n1.    The UI labels a baseline “ACL + signature,” but the research runner supplies a fixed\n      classical marker, quam_ctrl_v1.\n2.    That marker is not cryptographically bound to command contents. The attack scenario can\n      forge the marker.\n3.    Interpret this as source ACL plus a marker check. Its failure does not establish that real\n      classical authentication fails where QDS succeeds.\n\n\n\n\nFix the baseline label before teaching cryptographic superiority.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                           5 / 14"
+  },
+  {
+   "page": 6,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                   DESIGN IMPROVEMENT\n\n\n\n\n06 Fair cryptographic comparison\n1.    Use real verification for both baselines. Protect the same command fields, sender identity\n      and freshness data.\n2.    Compare equal assumptions about key compromise, honest authorities, allowed actions and\n      communication resources.\n3.    Measure accepted malicious commands, rejected honest commands, verification cost and\n      physical service. Report idealized costs explicitly.\n\n\n\n\nChange the authentication construction while keeping the threat model fixed.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                           6 / 14"
+  },
+  {
+   "page": 7,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                        EXPERIMENT 4.2\n\n\n\n\n07 Signing and approval solve different problems\n1.    QDS in this model verifies signatures using provisioned key material. It can reject an\n      attacker who lacks the required signing material.\n2.    An insider with valid keys can produce validly authenticated commands. Additional action\n      restrictions or approval may still be required.\n3.    The model does not include realistic end-to-end key distribution, all implementation attacks\n      or measured hardware verification costs.\n\n\n\n\n4.2: identify whether the attack violates identity or permission.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                          7 / 14"
+  },
+  {
+   "page": 8,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                     EXPERIMENT 4.2\n\n\n\n\n08 Threshold approval changes who can act\n1.    A k-of-3 policy requires k approving shares or parties before a gated command proceeds.\n      The exercise compares thresholds 2 and 3.\n2.    The action threshold decides which commands trigger this gate. A gate cannot block actions\n      that never invoke it.\n3.    Security depends on independent trustworthy approvers and protected handling of their\n      shares or approvals.\n\n\n\n\nChanging the number of approvals does not fix a badly chosen action threshold.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                        8 / 14"
+  },
+  {
+   "page": 9,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                     POLICY EXAMPLE\n\n\n\n\n09 Worked example: a gate can miss the attack\n1.    Suppose malicious shedding requests range from 8% to 20%. A policy that gates only\n      requests above 25% never examines them.\n2.    A threshold of 5% would invoke the gate for all those requests, but would also require\n      evaluating legitimate actions above 5%.\n3.    The right policy considers command size, cumulative harm, operating state, authority and\n      time window.\n\n\n\n\nThe approval trigger is as important as the approval count.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                       9 / 14"
+  },
+  {
+   "page": 10,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                          EXPERIMENT 4.3\n\n\n\n\n10 Flooding attacks availability\n1.    Flood traffic competes with telemetry and control for communication resources. Useful\n      messages may arrive too late or not at all.\n2.    Prioritization can protect important traffic, but depends on classification, available capacity\n      and the modeled scheduling rule.\n3.    Signature checks do not by themselves restore missing bandwidth or prevent every\n      denial-of-service mechanism.\n\n\n\n\n4.3: measure useful, on-time delivery rather than total traffic.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                           10 / 14"
+  },
+  {
+   "page": 11,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                          EXPERIMENT 4.3\n\n\n\n\n11 Fallback is resilience with a tradeoff\n1.    Local fallback may preserve served energy while the microgrids lose coordinated operation.\n2.    Inspect fallback time, on-time commands, coordination and energy service together.\n3.    A lighter flood is not guaranteed to produce a better result in one saturated stochastic run.\n      Compare mechanisms and repeat matched seeds.\n\n\n\n\nGood energy service can coexist with degraded cyber control.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                           11 / 14"
+  },
+  {
+   "page": 12,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                      BEFORE YOU RUN\n\n\n\n\n12 Make a bounded claim from evidence\n1.    Report the threat capability, defense configuration, seed, malicious acceptance, honest\n      rejection and physical outcome.\n2.    Distinguish “blocked in this model” from “secure in deployment.” The SL3/SL4 bundle\n      names are project labels, not IEC certification.\n3.    The modeled agreement relay and some defenses have idealized or negligible cost. Their\n      apparent performance is conditional on that assumption.\n\n\n\n\n4.1-4.3: explain what the experiment supports and what remains untested.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                        12 / 14"
+  },
+  {
+   "page": 13,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                            DISCUSS\n\n\n\n\n13 Readiness check\n1.    Can an authenticated command still be unauthorized? Give an example.\n2.    Why include a healthy defended arm in the experiment?\n3.    If a fixed marker is forgeable, what can its comparison with QDS legitimately show?\n\n\n\n\nPredict which metric will expose each attack before running.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                      13 / 14"
+  },
+  {
+   "page": 14,
+   "text": "CYBER-PHYSICAL SIMULATOR / LAB 4                                                               REFERENCES\n\n\n\n\n14 Scope and reading\n1.    Included: modeled insider commands, idealized authentication/approval defenses and\n      layered flood/priority experiments.\n2.    Limitations: classical/PQC markers, provisioned quantum-signing material, idealized\n      approval/agreement and project-specific bundle names.\n3.    Read docs/07-lab4-attacks-and-defenses.md, docs/09-models-limits-and-findings.md, and\n      NIST SP 800-82r3 (2023) for OT security context.\n\n\n\n\nThe next improvement should strengthen the experimental claim, not just add a defense label.\n\nAttacks and defenses | Background before experimentation | Release 2.2.0                            14 / 14"
+  }
+ ]
+}
